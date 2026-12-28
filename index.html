@@ -132,6 +132,7 @@ progress::-moz-progress-bar{background:#278877}
 .combolist{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .combolist button{padding:6px 10px;color:var(--deep);background:var(--faint);border-radius:7px;font-size:15px;font-variant-numeric:tabular-nums}
 .combolist button[aria-pressed=true]{text-decoration:line-through;background:#edece7;color:#757971}
+.combolist button[data-notes]{text-decoration:line-through dashed;background:#faefd9;color:#805921}
 .toolrow{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:14px 0}
 .toolrow button{flex-direction:column;justify-content:center;font-size:13px;font-weight:500;color:#335450;gap:5px;padding:10px 0;line-height:1.25}
 .toolrow .ico{width:21px;height:21px}
@@ -412,14 +413,14 @@ progress::-moz-progress-bar{background:#278877}
       <p>方向键移动，1–9 输入，N 切换笔记，M 多选，Delete 擦除，Ctrl+Z / Y 撤销与重做。长按数字可锁定，再按一次解锁。</p>
       <p>多选时可批量写笔记或着色。完整选中几个笼可查看笼和与 45 的差。自动候选单独显示，关闭即可恢复手写笔记。</p>
       <p>「我卡住了」找全盘下一步。选一个空格点「问这格」（G），依次看技巧、区域、推导。需要铺垫时，可单独看推到目标格的过程，退出后原盘不变。</p>
-      <p id="cageGuide">点「填笼笔记」或按 C，按笼内余和与未划掉的组合填笔记，行列宫留给你排除。「组合」里划掉一组，同笼笔记会删去其余组合都用不到的数。再点恢复，只补回因划线消失的笔记。主动重填会补回逐格手删的数。多选可填几个笼，「组合」里可填全盘。</p>
+      <p id="cageGuide">「填笼笔记」或 C 只看笼内余和与手动划线，行列宫留给你排除。划掉一组会删去其余组合都用不到的笔记。反过来，在同笼每个空格都删掉某个笔记数，包含它的组合会自动划虚线。在任一格补回该数即可解除对应限制。点虚线可补回这组缺的笔记。重填笼笔记会重置手删的笔记，保留手动划线。</p>
       <button class="secondary" id="reset" type="button">重置当前练习</button>
     </form>
   </dialog>
 
 
 </main>
-<footer><span>留一格　/　逐格讲解版 v0.5.1</span><span>进度保存在本机</span></footer>
+<footer><span>留一格　/　逐格讲解版 v0.5.2</span><span>进度保存在本机</span></footer>
 <script id="stock" type="application/json">[
 {"type":"classic","level":0,"givens":"032160008584200609017000200001900086806070900729604003060003804200009061098506307","solution":"932165478584237619617498235341952786856371942729684153165723894273849561498516327"},
 {"type":"classic","level":0,"givens":"410359000802004900900200040071930084598400000600010792025600819064100200180070036","solution":"417359628832764951956281347271936584598427163643815792725643819364198275189572436"},
@@ -1103,7 +1104,7 @@ function setPuzzle(m){
  panel=playback=null;trace=pin=0;multi=pencil=auto=combosOpen=lock=false;
 }
 function newGame(m){
- const s={v:fill(),notes:fill(),excluded:fill(),marks:fill(),cross:{},stamp:fill(),cuts:fill(),step:initialCount(m)};
+ const s={v:fill(),notes:fill(),excluded:fill(),marks:fill(),cross:{},stamp:fill(),cuts:fill(),noteCuts:fill(),step:initialCount(m)};
  for(const [i,d] of moves)s.v[i]=d;
  if(m===1)for(const [i,list] of Object.entries({33:[2,3,5],36:[2,3,8],42:[3,4,8],49:[2,3]}))s.notes[i]=list.reduce((mask,d)=>mask|1<<d,0);
  const past=[];
@@ -1117,10 +1118,11 @@ const game=()=>games[mode], state=()=>game().current, focus=()=>sel[sel.length-1
 const given=i=>givenSet.has(i);
 const prefix='liuyige:library:1:',storageKey='liuyige:practice:v2';
 let localFail=false,legacy=null;
-const frameFields=['v','notes','excluded','marks','stamp','cuts'];
+const frameFields=['v','notes','excluded','marks','stamp','cuts','noteCuts'];
+const frameSize=81*frameFields.length;
 // 每题独立保存。历史以相邻快照之间的改动存储，便于大量题目保留撤销记录。
 function packHistory(g){
- // 存档仍用原来的笔记和划线格式，恢复时再分出被组合暂时移除的笔记。
+ // 只存原笔记、主动删除和手动划线。自动划线和暂时隐藏的数字在读取时重新计算。
  const frames=[...g.past,g.current,...g.future.slice().reverse()].map(s=>{
    if(!s.held)return s;
    const {held,...frame}=s;
@@ -1139,6 +1141,8 @@ function packHistory(g){
 }
 function unpackHistory(h){
  const frames=[copy(h.data[0])];
+ const legacyNotes=frames[0].noteCuts===undefined;
+ frames[0].noteCuts??=fill();
  for(let j=1;j<h.data.length;j++){
   const s=copy(frames[j-1]),[step,diff,cross]=h.data[j];
   s.step=step;
@@ -1147,6 +1151,14 @@ function unpackHistory(h){
     s[frameFields[Math.floor(pos/81)]][pos%81]=diff[t+1];
   }
   if(cross)s.cross=cross;
+  if(legacyNotes){
+    // 旧存档只从数字未变的操作还原主动删数，不把落子时的自动清理当成手删。
+    const prev=frames[j-1],sameBoard=s.v.every((d,i)=>prev.v[i]===d);
+    for(const i of indices){
+      if(s.v[i]!==prev.v[i])s.noteCuts[i]=0;
+      else if(sameBoard)s.noteCuts[i]=(prev.noteCuts[i]|prev.notes[i])&~s.notes[i];
+    }
+  }
   frames.push(s);
  }
  return {past:frames.slice(0,h.at),current:frames[h.at],future:frames.slice(h.at+1).reverse(),branch:h.branch?unpackHistory(h.branch):null};
@@ -1155,7 +1167,8 @@ function validGame(g,m=mode,fixed=moves){
  if(!g?.current)return false;
  for(const s of [...g.past,g.current,...g.future]){
   if(!Number.isSafeInteger(s.step)||s.step<initialCount(m)||!s.cross)return false;
-  for(const [k,limit] of Object.entries({v:9,notes:1022,excluded:1022,marks:4,stamp:s.step,cuts:s.step})){
+  s.noteCuts??=fill();
+  for(const [k,limit] of Object.entries({v:9,notes:1022,excluded:1022,marks:4,stamp:s.step,cuts:s.step,noteCuts:1022})){
    if(!Array.isArray(s[k])||s[k].length!==81||s[k].some(n=>!Number.isInteger(n)||n<0||n>limit))return false;
   }
   if(fixed.some(([i,d])=>s.v[i]!==d))return false;
@@ -1226,11 +1239,15 @@ function firstError(){
   if(!s.v[i]&&(s.excluded[i]&(1<<answer[i])))bad.push({i,step:s.cuts[i],cut:true});
  }
  // 只在求助时复核当前仍生效的划线，不在操作时暴露答案。
- if(Object.keys(s.cross).length)for(const k of cages.keys()){
+ if(Object.keys(s.cross).length||s.noteCuts.some(Boolean))for(const k of cages.keys()){
    const cells=cages[k].slice(1);
    if(cells.some(i=>s.v[i]&&s.v[i]!==answer[i]))continue;
    const empty=cells.filter(i=>!s.v[i]);
    const entry=empty.map(i=>answer[i]).sort().join('');
+   for(const d of members[handBans(s,empty)&comboMask(entry)]){
+     const before=game().past.findLast(frame=>!(handBans(frame,empty)&(1<<d)));
+     if(before)bad.push({i:empty.find(i=>!(before.noteCuts[i]&(1<<d)))??empty[0],step:before.step+1,missing:d,cells});
+   }
    const key=comboKey(k,s.v,entry);
    if(!entry||!s.cross[key])continue;
    const before=game().past.findLast(frame=>!frame.cross[key]);
@@ -1254,14 +1271,29 @@ function restoreBranch(){
 }
 const comboKey=(k,v,entry,layout=cages)=>k+'-'+layout[k].slice(1).map(i=>v[i]).join('')+'-'+entry;
 function optionsFor(k,v,{cageOnly=false}={}){return cageInfo(model,k,v,cageOnly)}
+const comboMask=entry=>Array.from(entry).reduce((mask,d)=>mask|(1<<d),0);
+// 只认玩家主动删除过的笔记。空白、未写全的笔记和被组合暂时隐藏的数都不算删除。
+function handBans(s,empty){
+ return empty.length&&s.noteCuts?empty.reduce((mask,i)=>mask&s.noteCuts[i],ALL):0;
+}
+// 自动候选层按原本有位置的数字统计，避免把划线导致的消失反过来当作新证据。
+function autoBans(s,info){
+ let possible=0,remaining=0;
+ for(const i of info.empty){
+   possible|=info.masks[i];
+   remaining|=info.masks[i]&~s.excluded[i];
+ }
+ return possible&~remaining;
+}
 // 只移除所有剩余组合都用不到的数字。手写层始终只用笼内条件。
-function crossedDigits(s,k,layout=cages,info=cageInfo({cages:layout},k,s.v,true)){
+function crossedDigits(s,k,layout=cages,info=cageInfo({cages:layout},k,s.v,true),bans=handBans(s,info.empty)){
  const {empty,masks,sets}=info;
  if(!empty.length)return 0;
  let keep=0;
  for(const entry of sets){
    if(s.cross[comboKey(k,s.v,entry,layout)])continue;
-   for(const d of entry)keep|=1<<d;
+   const mask=comboMask(entry);
+   if(!(mask&bans))keep|=mask;
  }
  return masks[empty[0]]&~keep;
 }
@@ -1276,22 +1308,37 @@ function syncComboNotes(s,k,layout=cages){
 function changeCageValues(s,k){
  // 划线随笼内已填数字分组。落子后保留现有笔记，避免把刚排除的数字又写回来。
  if(s.held)for(const i of cages[k].slice(1))s.held[i]=0;
- if(Object.keys(s.cross).length)syncComboNotes(s,k);
+ syncComboNotes(s,k);
 }
 function restoreComboNotes(g,layout){
  for(const s of [...g.past,g.current,...g.future]){
    delete s.held;
    if(!layout?.length)continue;
    const touched=new Set(Object.keys(s.cross).map(key=>Number(key.split('-')[0])));
+   if(s.noteCuts?.some(Boolean))layout.forEach((g,k)=>{
+     if(g.slice(1).some(i=>s.noteCuts[i]))touched.add(k);
+   });
    for(const k of touched)if(layout[k])syncComboNotes(s,k,layout);
  }
  if(g.branch)restoreComboNotes(g.branch,layout);
  return g;
 }
-function toggleCombination(k,entry){
+function toggleCombination(k,entry,fromNotes=0){
  commit(s=>{
    const key=comboKey(k,s.v,entry);
-   if(s.cross[key])delete s.cross[key];else s.cross[key]=true;
+   if(s.cross[key])delete s.cross[key];
+   else if(fromNotes){
+     // 点虚线只恢复这组所缺的数字。其它手写删数和手动划线均保留。
+     for(const i of cages[k].slice(1))if(!s.v[i]){
+       if(auto){
+         s.excluded[i]&=~fromNotes;
+         if(fromNotes&(1<<answer[i]))s.cuts[i]=0;
+       }else{
+         s.notes[i]|=s.noteCuts[i]&fromNotes;
+         s.noteCuts[i]&=~fromNotes;
+       }
+     }
+   }else s.cross[key]=true;
    syncComboNotes(s,k);
    return true;
  });
@@ -1300,8 +1347,11 @@ function toggleCombination(k,entry){
 function allOptions(s){
  return cages.map((_,k)=>{
    const info=cageInfo(model,k,s.v);
-   const skip=entry=>!!s.cross[comboKey(k,s.v,entry)];
-   if(auto&&info.sets.some(skip))info.masks=cageInfo(model,k,s.v,false,skip).masks;
+   if(!auto)return info;
+   info.bans=autoBans(s,info);
+   info.baseMasks=info.masks;
+   const skip=entry=>!!s.cross[comboKey(k,s.v,entry)]||!!(comboMask(entry)&info.bans);
+   if(info.sets.some(skip))info.masks=cageInfo(model,k,s.v,false,skip).masks;
    return info;
  });
 }
@@ -1320,10 +1370,10 @@ function fillCageNotes(all=false){
    if(!empty.length)continue;
    open++;
    if(!sets.length){skipped++;continue}
-   const removed=crossedDigits(s,k,cages,info);
+   const removed=crossedDigits(s,k,cages,info,0);
    for(const i of empty){
      const mask=masks[i]&~removed;
-     if(s.notes[i]!==mask||(s.held?.[i]||0)!==removed)updates.push([i,mask,removed]);
+     if(s.noteCuts[i]||s.notes[i]!==mask||(s.held?.[i]||0)!==removed)updates.push([i,mask,removed]);
    }
  }
  if(!open){notice('所选笼已经填满。');return}
@@ -1334,6 +1384,7 @@ function fillCageNotes(all=false){
    commit(f=>{
      for(const [i,mask,removed] of updates){
        f.notes[i]=mask;
+       f.noteCuts[i]=0;
        if(removed||f.held)(f.held??=fill())[i]=removed;
      }
      return true;
@@ -1352,16 +1403,29 @@ function enter(d){
   const s=state(),blanks=chosen.filter(i=>!s.v[i]),bit=1<<d;
   if(!blanks.length){notice('先选空格，再写笔记。');return}
   const opts=auto?allOptions(s):null;
-  const valid=blanks.filter(i=>auto?(autoMask(opts,s.v,i)&bit):!cages.length||!(crossedDigits(s,cageId[i])&bit));
-  if(!valid.length){notice(auto?'这个数不在当前自动候选中。':'这个数所在的组合已划掉，请先在「组合」里恢复。');return}
+  const valid=blanks.filter(i=>{
+    if(!cages.length)return !auto||!!(autoMask(opts,s.v,i)&bit);
+    const k=cageId[i];
+    if(auto){
+      const info=opts[k];
+      return !!(info.masks[i]&bit)||!!(s.excluded[i]&info.baseMasks[i]&bit);
+    }
+    // 支持把最后删掉的数写回来，即使它刚刚让所有相关组合都被划掉。
+    return !!(s.noteCuts[i]&bit)||!(crossedDigits(s,k)&bit);
+  });
+  if(!valid.length){notice(auto?'这个数不在当前自动候选中。':'这个数所在的组合已划掉，请先补回缺的数字或点组合恢复。');return}
   const remove=valid.every(i=>auto?!(s.excluded[i]&bit):(s.notes[i]&bit));
   commit((f,step)=>{
    for(const i of valid){
     if(auto){
      f.excluded[i]=remove?f.excluded[i]|bit:f.excluded[i]&~bit;
      if(d===answer[i])f.cuts[i]=remove?step:0;
-    }else f.notes[i]=remove?f.notes[i]&~bit:f.notes[i]|bit;
+    }else{
+      f.notes[i]=remove?f.notes[i]&~bit:f.notes[i]|bit;
+      if(cages.length)f.noteCuts[i]=remove?f.noteCuts[i]|bit:f.noteCuts[i]&~bit;
+    }
    }
+   if(!auto&&cages.length)for(const k of new Set(valid.map(i=>cageId[i])))syncComboNotes(f,k);
    return true;
   });
   return;
@@ -1369,7 +1433,7 @@ function enter(d){
  const i=chosen[0];
  if(state().v[i]===d)return;
  commit((s,step)=>{
-  s.v[i]=d;s.stamp[i]=step;s.notes[i]=s.excluded[i]=s.cuts[i]=0;
+  s.v[i]=d;s.stamp[i]=step;s.notes[i]=s.excluded[i]=s.cuts[i]=s.noteCuts[i]=0;
   if($('tidy').checked)for(const j of related[i]){
     s.notes[j]&=~(1<<d);
     if(s.held)s.held[j]&=~(1<<d);
@@ -1382,16 +1446,21 @@ function erase(){
  if(trace)return;
  commit(s=>{
   let changed=false;
-  const touched=new Set();
+  const touched=new Set(),erased=new Set();
   for(const i of sel){
    if(!given(i)&&(s.v[i]||s.notes[i]||s.held?.[i]||s.excluded[i])){
     if(s.v[i]&&cages.length)touched.add(cageId[i]);
+    else if(cages.length&&s.notes[i]){
+      s.noteCuts[i]|=s.notes[i];
+      erased.add(cageId[i]);
+    }
     if(s.held)s.held[i]=0;
     s.v[i]=s.notes[i]=s.excluded[i]=s.cuts[i]=s.stamp[i]=0;
     changed=true;
    }else if(s.marks[i]){s.marks[i]=0;changed=true}
   }
   for(const k of touched)changeCageValues(s,k);
+  for(const k of erased)if(!touched.has(k))syncComboNotes(s,k);
   return changed;
  });
 }
@@ -1717,16 +1786,25 @@ function cageTools(opts){
  if(!sets.length||!empty.length){
    container.textContent=sets.length?'这个笼已填满。':'当前数字下没有可用组合，可以检查已填数字。';return;
  }
- const left=sets.filter(entry=>!s.cross[comboKey(k,s.v,entry)]).length;
- container.textContent=(auto?'自动候选':'笼内组合')+' · 剩 '+left+' / '+sets.length+' 组'+(left?'，划线同步笔记':'，点已划掉的组合恢复');
+ const bans=auto?opts[k].bans:handBans(s,empty);
+ const left=sets.filter(entry=>!s.cross[comboKey(k,s.v,entry)]&&!(comboMask(entry)&bans)).length;
+ const visibleBans=sets.reduce((mask,entry)=>s.cross[comboKey(k,s.v,entry)]?mask:mask|comboMask(entry),0)&bans;
+ const noteHint=visibleBans?' · 已删 '+members[visibleBans].join('、')+'，点虚线恢复':left?'，划线同步笔记':'，点已划掉的组合恢复';
+ container.textContent=(auto?'自动候选':'笼内组合')+' · 剩 '+left+' / '+sets.length+' 组'+noteHint;
  const list=document.createElement('div');
  list.className='combolist';
  for(const entry of sets){
   const btn=document.createElement('button');
   const key=comboKey(k,s.v,entry);
   btn.textContent=entry.split('').join(' + ');
-  btn.setAttribute('aria-pressed',!!s.cross[key]);
-  btn.onclick=()=>toggleCombination(k,entry);
+  const fromNotes=s.cross[key]?0:comboMask(entry)&bans;
+  btn.setAttribute('aria-pressed',!!s.cross[key]||!!fromNotes);
+  if(fromNotes){
+    btn.dataset.notes='true';
+    btn.title='笔记里已无 '+members[fromNotes].join('、')+'，点按补回';
+    btn.setAttribute('aria-description',btn.title);
+  }
+  btn.onclick=()=>toggleCombination(k,entry,fromNotes);
   list.append(btn);
  }
  container.append(list);
@@ -1788,9 +1866,9 @@ function showCoach(){
    }
    stepLabel='<small>'+level+' / 3</small>';
  }else if(panel.kind==='error'){
-   const {step,i,cut,combo}=panel.err;
+   const {step,i,cut,combo,missing}=panel.err;
    title='第 '+step+' 步 · '+coord(i);
-   body=combo?'你划掉的 '+combo.split('').join(' + ')+' 是这个笼在唯一解中需要的组合。可以在「组合」里点回它，或回退到划线前。':cut?'你在自动候选中排除了这格唯一解需要的数字。可回到排除前重试。':active.practice&&i===20?
+   body=missing?'这个笼需要数字 '+missing+'。你从全部空格的笔记中删掉了它，相关组合也随之被划掉了。可以补回笔记，或回到删数前。':combo?'你划掉的 '+combo.split('').join(' + ')+' 是这个笼在唯一解中需要的组合。可以在「组合」里点回它，或回退到划线前。':cut?'你在自动候选中排除了这格唯一解需要的数字。可回到排除前重试。':active.practice&&i===20?
     '左上宫另外八格合计 14 + 16 + 9 = 39，填 '+state().v[i]+' 后合计 '+(39+state().v[i])+'，与 45 矛盾。':
     '这里填的 '+state().v[i]+' 与这道题已验证的唯一解不符。它是当前仍有效的最早错步。';
    foot='保留当前进度';action='回到第 '+(step-1)+' 步';
@@ -2117,8 +2195,8 @@ function validateHistory(h,n,p){
    if(data[0]?.step!==initialCount(n)||!crossOK(data[0].cross))invalid();
    for(let k=1;k<data.length;k++){
      const [step,diff,cross]=data[k];
-     if(step!==initialCount(n)+k||!Array.isArray(diff)||diff.length%2||diff.length>972||(cross!==undefined&&!crossOK(cross)))invalid();
-     for(let t=0;t<diff.length;t+=2)if(!Number.isInteger(diff[t])||diff[t]<0||diff[t]>=486||!Number.isInteger(diff[t+1]))invalid();
+     if(step!==initialCount(n)+k||!Array.isArray(diff)||diff.length%2||diff.length>2*frameSize||(cross!==undefined&&!crossOK(cross)))invalid();
+     for(let t=0;t<diff.length;t+=2)if(!Number.isInteger(diff[t])||diff[t]<0||diff[t]>=frameSize||!Number.isInteger(diff[t+1]))invalid();
    }
  }
  const g=unpackHistory(h);
