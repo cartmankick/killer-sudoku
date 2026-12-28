@@ -105,7 +105,16 @@ nav{margin:14px 0 0;justify-content:end}
 .game-choice{position:relative;color:var(--ink);font-weight:650;font-size:17px}
 .game-choice select{appearance:none;color:inherit;font-weight:inherit;background:transparent;border:0;padding:5px 0;cursor:pointer;min-width:116px}
 .game-choice span{position:absolute;right:0;pointer-events:none;top:3px;color:var(--deep);font-size:17px}
-.meter{gap:10px;font-variant-numeric:tabular-nums}
+.meter{gap:10px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#clock{display:flex;align-items:center;gap:6px;min-height:32px;padding:4px 8px;border-radius:9px;background:#e1eee7;color:var(--deep);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+#clock .ico{width:15px;height:15px}
+#clock:hover:not(:disabled){background:#cfe6da}
+#clock:disabled{opacity:1;cursor:default}
+#clock b{font-weight:500}
+#pauseBox{width:min(285px,88vw);padding:22px;border:1px solid var(--line);border-radius:18px;color:var(--ink);background:var(--white);text-align:center}
+#pauseBox::backdrop{background:#102c2970;backdrop-filter:blur(6px)}
+#pauseBox h2{font-size:19px;margin:0}
+#pausedTime{font-variant-numeric:tabular-nums;font-size:34px;font-weight:600;color:var(--deep);margin:6px auto 15px}
 progress{appearance:none;border:0;background:#dbe6de;height:5px;border-radius:5px;width:72px;overflow:hidden}
 progress::-webkit-progress-bar{background:#dbe6de}
 progress::-webkit-progress-value{background:#278877;border-radius:5px}
@@ -290,6 +299,11 @@ progress::-moz-progress-bar{background:#278877}
  footer div{gap:12px;flex-wrap:wrap}
 }
 @media(max-width:400px){#bookBar:not([hidden])+.meter progress{display:none}#types button{font-size:12px;padding:9px 7px}.bar .meter span{font-size:12px}.filters select,#library .minor{font-size:12px;padding:9px 4px}}
+.bar{container-type:inline-size}
+@container(max-width:500px){#bookBar:not([hidden])+.meter progress{display:none}}
+@container(max-width:430px){#clock b,.meter progress{display:none}#bookBar{gap:5px}#clock{padding-inline:6px;gap:4px}}
+@container(max-width:348px){#bookBar:not([hidden])+.meter .scoreLabel{display:none}}
+@media(max-width:765px){.bar{gap:6px}#clock{min-height:30px}}
 @media(max-height:480px){#library[open],#shelf{display:block}#shelfList{max-height:210px}}
 
 .smalltools{justify-content:space-between;gap:3px;container-type:inline-size}
@@ -331,7 +345,13 @@ progress::-moz-progress-bar{background:#278877}
           <span aria-hidden="true">⌄</span>
         </label>
         <div id="bookBar" hidden><button id="bookName" title="打开题库"></button><span id="difficulty" class="tag"></span><button title="同题型、同难度的下一题" id="another">下一题 →</button></div>
-        <div class="meter"><span id="score"></span><progress value="19" max="81" aria-label="填数进度"></progress></div>
+        <div class="meter">
+          <span id="score"><span id="filledCount">19</span> / 81<span class="scoreLabel"> 格已填</span></span><progress value="19" max="81" aria-label="填数进度"></progress>
+          <button id="clock" title="暂停本题" aria-haspopup="dialog" aria-controls="pauseBox">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>
+            <b>本题</b><time id="elapsed" role="timer">00:00</time>
+          </button>
+        </div>
       </div>
       <div id="board"><div id="drawing" aria-hidden="true"></div><div id="hits" role="group" aria-label="数独棋盘，直接拖动可连续选格"></div></div>
     </div>
@@ -415,6 +435,13 @@ progress::-moz-progress-bar{background:#278877}
     </div>
   </dialog>
   <p id="storageNote" hidden role="alert">当前进度未能写入浏览器存储，请在关闭页面前检查存储空间。</p>
+  <dialog id="pauseBox" aria-labelledby="pauseTitle">
+    <form method="dialog">
+      <h2 id="pauseTitle">本题已暂停</h2>
+      <p id="pausedTime"></p>
+      <button class="primary" autofocus>继续解题</button>
+    </form>
+  </dialog>
   <dialog id="settings" aria-labelledby="settingTitle">
     <form method="dialog">
       <div class="line"><h2 id="settingTitle">辅助设置</h2><button aria-label="关闭设置" class="ghost">完成</button></div>
@@ -427,6 +454,7 @@ progress::-moz-progress-bar{background:#278877}
       <input hidden id="saveInput" type="file" accept=".json,application/json">
       <p id="saveInfo" role="status">换设备时，把导出的 JSON 文件传到另一台设备，再读取存档。</p>
       <button hidden class="primary" id="loadSave" type="button">确认载入</button>
+      <p>点棋盘上方的时间可暂停。切到后台、打开题库和设置、查看推演时自动暂停。换题分别计时，全部填对后停表。</p>
       <p>方向键移动，1–9 输入，N 切换笔记，M 多选，Delete 擦除，Ctrl+Z / Y 撤销与重做。长按数字可锁定，再按一次解锁。</p>
       <p>直接拖过格子即可连选。按住 Shift 或打开「多选」可追加不相邻的格子。选中多格时，点数字只改空格笔记。半色键补齐这个数，整色键删掉这个数。</p>
       <p>选好格子后点一个颜色，再点同色或斜线清色。彩环里有更多颜色。选中完整的笼可看合计，同一行、列或宫内还显示与 45 的差。关闭自动候选即可恢复手写笔记。</p>
@@ -438,7 +466,7 @@ progress::-moz-progress-bar{background:#278877}
 
 
 </main>
-<footer><span>留一格　/　逐格讲解版 v0.5.3</span><span>进度保存在本机</span></footer>
+<footer><span>留一格　/　逐格讲解版 v0.5.4</span><span>进度保存在本机</span></footer>
 <script id="stock" type="application/json">[
 {"type":"classic","level":0,"givens":"032160008584200609017000200001900086806070900729604003060003804200009061098506307","solution":"932165478584237619617498235341952786856371942729684153165723894273849561498516327"},
 {"type":"classic","level":0,"givens":"410359000802004900900200040071930084598400000600010792025600819064100200180070036","solution":"417359628832764951956281347271936584598427163643815792725643819364198275189572436"},
@@ -1133,13 +1161,59 @@ function newGame(m){
  if(m===2)for(const [i,d] of [[20,demo.wrong],...demo.moves.slice(11)]){
    past.push(copy(s));s.v[i]=d;s.stamp[i]=++s.step;
  }
- return {current:s,past,future:[],branch:null};
+ return {current:s,past,future:[],branch:null,elapsedMs:0};
 }
 const games=[],progressMap=new Map();
 const game=()=>games[mode], state=()=>game().current, focus=()=>sel[sel.length-1];
 const given=i=>givenSet.has(i);
 const prefix='liuyige:library:1:',storageKey='liuyige:practice:v2';
 let localFail=false,legacy=null;
+// 用时属于整题，不进入逐步快照。只在前台解题时累加，以单调时钟计时。
+let clockStart=null,clockWake;
+const nowMs=()=>Math.floor(performance.now());
+const clockKey=id=>prefix+'elapsed:'+id;
+const validTime=ms=>Number.isSafeInteger(ms)&&ms>=0;
+function formatTime(ms){
+ const seconds=Math.floor(ms/1000),hours=Math.floor(seconds/3600);
+ const two=n=>String(n).padStart(2,'0');
+ return (hours?two(hours)+':':'')+two(Math.floor(seconds/60)%60)+':'+two(seconds%60);
+}
+function elapsedMs(){
+ return game().elapsedMs+(clockStart===null?0:nowMs()-clockStart);
+}
+function storeTime(ms){
+ try{localStorage.setItem(clockKey(active.id),String(ms))}
+ catch{localFail=true;$('storageNote').hidden=false}
+}
+function stopClock(){
+ if(clockStart===null)return;
+ game().elapsedMs=elapsedMs();
+ clockStart=null;clearTimeout(clockWake);
+ storeTime(game().elapsedMs);
+}
+function displayTime(){
+ const ms=elapsedMs(),text=formatTime(ms);
+ $('elapsed').textContent=text;
+ $('clock').setAttribute('aria-label','本题用时 '+text+'，'+$('clock').title);
+ if(clockStart===null)return;
+ // 定时仅刷新表盘。每五秒备份一个数字，无需反复打包全部撤销记录。
+ if(nowMs()-clockStart>=5000){
+   const now=nowMs();
+   game().elapsedMs+=now-clockStart;
+   clockStart=now;storeTime(game().elapsedMs);
+ }
+ clockWake=setTimeout(displayTime,1000-ms%1000);
+}
+function syncClock(){
+ const done=isFinished(state());
+ const run=!done&&!trace&&!document.hidden&&!$('scenes').hidden&&!$('library').open&&!$('settings').open&&!$('pauseBox').open;
+ if(run&&clockStart!==null)return;
+ if(run)clockStart=nowMs();
+ else stopClock();
+ $('clock').disabled=!run;
+ $('clock').title=done?'本题已完成':run?'暂停本题':'本题已暂停';
+ displayTime();
+}
 const frameFields=['v','notes','excluded','marks','stamp','cuts','noteCuts'];
 const frameSize=81*frameFields.length;
 // 每题独立保存。历史以相邻快照之间的改动存储，便于大量题目保留撤销记录。
@@ -1206,18 +1280,24 @@ function save(){
    localStorage.setItem(prefix+'history',JSON.stringify(Object.fromEntries(progressMap)));
    localStorage.setItem(prefix+'current',JSON.stringify({id:active.id,prefs:prefs.map(k=>$(k).checked),highlight:$('selectionColor').selectedIndex}));
    localFail=false;
+   storeTime(elapsedMs());
  }catch{localFail=true}
  $('storageNote').hidden=!localFail;
 }
 function switchPuzzle(m){
  if(!catalog[m])return;
+ stopClock();
  setPuzzle(m);
  if(!games[m]){
   let restored=null;
   try{
    const text=localStorage.getItem(prefix+'game:'+active.id);
    const g=text?unpackHistory(JSON.parse(text)):legacy?.games?.[m];
-   if(validGame(g))restored=restoreComboNotes(g,cages);
+   if(validGame(g)){
+     restored=restoreComboNotes(g,cages);
+     const ms=Number(localStorage.getItem(clockKey(active.id)));
+     restored.elapsedMs=validTime(ms)?ms:0;
+   }
   }catch{}
   games[m]=restored||newGame(m);
  }
@@ -1763,7 +1843,7 @@ function board(opts){
  }
  $('drawing').innerHTML='<svg viewBox="-2 -2 544 544" font-family="Segoe UI,Arial,sans-serif">'+back+lines+border+content+overlay+'</svg>';
  const count=b.filter(Boolean).length;
- $('score').textContent=count+' / 81 格已填';
+ $('filledCount').textContent=count;
  document.querySelector('progress').value=count;
  $('hits').inert=!!trace;
  if(trace)return;
@@ -1931,6 +2011,7 @@ function showCoach(){
  else if(action)$('rewind').onclick=rewind;
 }
 function render(){
+ syncClock();
  if(panel?.kind==='select'&&sel.length===1&&!state().v[focus()])panel=null;
  if(panel?.kind==='hint'&&panel.target!==null&&(panel.target!==focus()||sel.length!==1))panel=null;
  $('cageGuide').hidden=!cages.length;
@@ -2091,20 +2172,28 @@ $('exit').onclick=()=>{trace=0;playback=null;panel=null;render()};
 $('prev').onclick=()=>{if(trace>1)trace--;render()};
 $('end').onclick=()=>{trace=playback.steps.length;render()};
 $('next').onclick=()=>{if(trace===playback.steps.length)$('exit').click();else{trace++;render()}};
-$('options').onclick=()=>$('settings').showModal();
+$('clock').onclick=()=>{
+ $('pauseBox').showModal();syncClock();
+ $('pausedTime').textContent=$('elapsed').textContent;
+};
+$('options').onclick=()=>{$('settings').showModal();syncClock()};
+for(const id of ['library','settings','pauseBox'])$(id).addEventListener('close',syncClock);
+document.addEventListener('visibilitychange',syncClock);
+window.addEventListener('pagehide',stopClock);
+window.addEventListener('pageshow',syncClock);
 $('settings').onclose=()=>{clearSavePreview();$('reset').textContent='重置当前练习';$('reset').dataset.ready=''};
 for(const id of prefs)$(id).onchange=()=>{save();render()};
 $('reset').onclick=e=>{
  const btn=e.currentTarget;
  if(!btn.dataset.ready){
-   btn.textContent='再次点击重置本局及历史';btn.dataset.ready='true';return;
+   btn.textContent='再次点击重置本局、历史和用时';btn.dataset.ready='true';return;
  }
  games[mode]=newGame(mode);setPuzzle(mode);
  multi=pencil=auto=combosOpen=lock=false;
  $('settings').close();save();render();
 };
 document.addEventListener('keydown',e=>{
- if($('library').open||$('settings').open||e.altKey||e.target.tagName==='SELECT')return;
+ if($('library').open||$('settings').open||$('pauseBox').open||e.altKey||e.target.tagName==='SELECT')return;
  const key=e.key.toLowerCase();
  if(key==='escape'&&!$('extraColors').hidden){
    showColors(false);$('moreColors').focus({preventScroll:true});e.preventDefault();return;
@@ -2312,7 +2401,7 @@ function clearSavePreview(){
 function saveBundle(){
  const puzzle=active.practice?{practice:mode}:{title:active.title,type:active.type,givens:active.givens||emptyGrid};
  if(cages.length&&!active.practice)puzzle.cages=cages;
- return {format:'liuyige-save',version:1,puzzle,history:packHistory(game())};
+ return {format:'liuyige-save',version:1,puzzle,history:packHistory(game()),elapsedMs:elapsedMs()};
 }
 function validateHistory(h,n,p){
  const invalid=()=>{throw Error('存档内容不完整或与题面不符。')};
@@ -2347,8 +2436,10 @@ function prepareSave(bundle){
    }else p=catalog[n];
  }
  const g=validateHistory(bundle.history,n,p);
+ g.elapsedMs=bundle.elapsedMs===undefined?0:bundle.elapsedMs;
+ if(!validTime(g.elapsedMs))throw Error('存档中的本题用时无效。');
  const previous=games[n]||null;
- const occupied=previous?!!(previous.past.length||previous.future.length||previous.branch):progressMap.get(p.id)?.started||!!localStorage.getItem(prefix+'game:'+p.id);
+ const occupied=previous?!!(previous.elapsedMs||previous.past.length||previous.future.length||previous.branch):progressMap.get(p.id)?.started||!!localStorage.getItem(prefix+'game:'+p.id);
  return {n,p,g,occupied:!!occupied};
 }
 $('saveFile').onclick=()=>downloadJSON('留一格-存档-'+active.id+'.json',saveBundle());
@@ -2361,7 +2452,7 @@ $('saveInput').onchange=async e=>{
    const text=await file.text();if(ticket!==readTicket)return;
    savePreview=prepareSave(JSON.parse(text));
    const {p,g,occupied}=savePreview;
-   $('saveInfo').textContent=p.title+' · 已填 '+g.current.v.filter(Boolean).length+' 格 · 可撤销 '+g.past.length+' 步。'+(occupied?'载入会替换这道题在本机的进度，请先保留需要的旧存档。':'确认后在这台设备继续。');
+   $('saveInfo').textContent=p.title+' · 用时 '+formatTime(g.elapsedMs)+' · 已填 '+g.current.v.filter(Boolean).length+' 格 · 可撤销 '+g.past.length+' 步。'+(occupied?'载入会替换这道题在本机的进度，请先保留需要的旧存档。':'确认后在这台设备继续。');
    $('loadSave').textContent=occupied?'确认替换本题进度':'确认载入';
    $('loadSave').hidden=false;
  }catch(err){$('saveInfo').textContent='未载入。'+(err instanceof SyntaxError?'文件不是有效的 JSON。':err.message)}
@@ -2445,7 +2536,7 @@ function openShelf(){
  if(trace)return;
  shelfType=mode>=firstCustom?'custom':active.type;
  $('rank').value=active.level==null?'':String(active.level);$('played').value='';
- $('library').showModal();importView(false);
+ $('library').showModal();syncClock();importView(false);
 }
 $('openBank').onclick=$('bookName').onclick=openShelf;
 $('importOpen').onclick=()=>importView($('importPanel').hidden);
