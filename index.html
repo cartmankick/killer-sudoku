@@ -114,13 +114,17 @@ progress::-moz-progress-bar{background:#278877}
 #drawing svg{display:block;width:100%;height:100%}
 #drawing,#hits{position:absolute;inset:0}
 #hits{display:grid;inset:.368%;grid-template:repeat(9,1fr)/repeat(9,1fr)}
-#hits button{border-radius:0;padding:0;-webkit-tap-highlight-color:transparent}
+#hits,#hits button{touch-action:pinch-zoom;-webkit-touch-callout:none}
+#hits button{border-radius:0;padding:0;cursor:crosshair;-webkit-tap-highlight-color:transparent}
+#hits button:active:not(:disabled){transform:none}
 #hits button:focus-visible{outline:2px solid var(--deep);outline-offset:-2px}
 @media(hover:hover){#hits button:hover{background:#268e7912}}
 .desk{padding-top:46px}
 .cagebar{gap:10px;background:#e3eee7;color:var(--deep);border-radius:12px;padding:6px 9px 6px 15px;font-size:14px}
 .cagebar b{font-size:15px;white-space:nowrap}
 #summary{font-size:14px;flex:1;padding-left:10px;border-left:1px solid #bacfc5}
+#summary .stat{display:inline-block;white-space:nowrap;margin-right:.7em}
+#summary .stat:last-child{margin-right:0}
 #combinations{color:var(--deep);font-weight:650;padding:9px 8px;white-space:nowrap}
 #cageNotes{flex:none;white-space:nowrap;font-weight:600;padding:9px 11px;min-height:38px;color:var(--deep);background:var(--white);border:1px solid #c2d9ca;border-radius:8px}
 #cageNotes:not(:disabled):hover{border-color:var(--deep)}
@@ -140,7 +144,9 @@ progress::-moz-progress-bar{background:#278877}
 .keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
 .keypad button{display:flex;align-items:center;justify-content:center;position:relative;min-width:0;padding:0;background:var(--white);color:#154f49;border:1px solid #cfdcd4;box-shadow:0 2px 0 #dce5dd;font-size:31px;font-weight:550;line-height:1;min-height:clamp(59px,8.6svh,79px);border-radius:12px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .keypad button small{position:absolute;right:11%;bottom:14%;font-size:13px;color:#5b766e;font-weight:500}
-.keypad button.active,.keypad button:hover{border-color:#478d79;background:#e1efe8}
+@media(hover:hover){.keypad button:hover{border-color:#478d79;background:#e1efe8}}
+.keypad button.active{border-color:#478d79;background:#c8e7db}
+.keypad button[aria-pressed=mixed]{background:linear-gradient(135deg,#c8e7db 50%,var(--white) 50%)}
 .keypad button.fixed{background:#145b52;color:white;border-color:#145b52}
 .keypad button.fixed small{color:white}
 .keypad button.zero:not(.fixed){color:#849a93}
@@ -148,11 +154,18 @@ progress::-moz-progress-bar{background:#278877}
 .keypad.pencilling button:before{content:"";position:absolute;top:9px;left:9px;width:5px;height:5px;border-radius:50%;background:currentColor}
 .extras{margin-top:14px;gap:4px}
 .extras>button{padding:9px 10px;font-size:14px}
-#swatches{margin-left:auto;gap:1px}
-#swatches button{display:grid;place-items:center;width:32px;height:40px;padding:0}
+#swatches{margin-left:auto;position:relative;min-width:0}
+#swatches button{display:grid;place-items:center;width:34px;min-width:0;height:40px;padding:0}
 #swatches i{display:block;width:20px;height:20px;border:1px solid #19342d22;border-radius:50%;position:relative}
 #swatches [aria-pressed=true] i,#swatches button:hover i{outline:1.5px solid var(--deep);outline-offset:2px}
 #swatches .clear{background:linear-gradient(135deg,transparent 45%,#8da398 46%,#8da398 54%,transparent 55%);border-color:#91a79c}
+#swatches #moreColors i{background:conic-gradient(#eca7ba,#f8daa0,#aadecc,#a7cbf2,#dcbaed,#eca7ba)}
+#moreColors i:after{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--white)}
+#moreColors[aria-expanded=true] i{outline:1.5px solid var(--deep);outline-offset:2px}
+#extraColors{position:absolute;bottom:100%;right:0;display:flex;gap:4px;z-index:2;background:var(--white);padding:5px 9px;border-radius:14px;border:1px solid var(--line);box-shadow:0 4px 18px #19373124}
+#swatches #extraColors button{width:40px}
+.extras>button{white-space:nowrap}
+#selectionColor{font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:4px 8px}
 .status{gap:8px;min-height:36px;font-size:13px;color:var(--dim);padding:3px 8px}
 .status:empty{display:none}
 .status button{font-weight:600;color:var(--deep);text-decoration:underline}
@@ -320,7 +333,7 @@ progress::-moz-progress-bar{background:#278877}
         <div id="bookBar" hidden><button id="bookName" title="打开题库"></button><span id="difficulty" class="tag"></span><button title="同题型、同难度的下一题" id="another">下一题 →</button></div>
         <div class="meter"><span id="score"></span><progress value="19" max="81" aria-label="填数进度"></progress></div>
       </div>
-      <div id="board"><div id="drawing" aria-hidden="true"></div><div id="hits" role="group" aria-label="数独棋盘"></div></div>
+      <div id="board"><div id="drawing" aria-hidden="true"></div><div id="hits" role="group" aria-label="数独棋盘，直接拖动可连续选格"></div></div>
     </div>
     <div class="desk">
       <div id="edit">
@@ -338,13 +351,16 @@ progress::-moz-progress-bar{background:#278877}
           <button id="redo" data-icon="redo" title="重做 Ctrl+Y">重做</button>
           <button id="erase" data-icon="erase" title="擦除 Delete">擦除</button>
           <button id="pencil" data-icon="pen" title="切换笔记 N" aria-pressed="false">笔记</button>
-          <button id="multi" data-icon="select" title="多选格子 M" aria-pressed="false">多选</button>
+          <button id="multi" data-icon="select" title="直接拖动选格，打开多选可点选不相邻的格子（M）" aria-pressed="false">多选</button>
         </div>
         <div class="keypad" id="digits" role="group" aria-label="数字键"></div>
         <div class="extras">
           <button id="lock" data-icon="lock" aria-pressed="false" title="打开后先选数字，再连续点格">锁数</button>
           <button id="auto" data-icon="grid" aria-pressed="false" title="显示符合行、列、宫与笼和的候选">自动候选</button>
-          <div id="swatches" role="group" aria-label="给选中格着色"></div>
+          <div id="swatches" role="group" aria-label="给选中格着色">
+            <button id="moreColors" aria-label="更多标色" title="更多标色" aria-expanded="false" aria-controls="extraColors"><i></i></button>
+            <div id="extraColors" role="group" aria-label="更多颜色" hidden></div>
+          </div>
         </div>
         <div class="status" id="status" role="status"></div>
         <div class="smalltools">
@@ -404,6 +420,7 @@ progress::-moz-progress-bar{background:#278877}
       <div class="line"><h2 id="settingTitle">辅助设置</h2><button aria-label="关闭设置" class="ghost">完成</button></div>
       <label>高亮同行、同列、同宫<input id="glow" type="checkbox" checked></label>
       <label>高亮相同数字和候选<input id="same" type="checkbox" checked></label>
+      <label>选中格高亮色<select id="selectionColor"></select></label>
       <label>填数后删除相关格的同数笔记<input id="tidy" type="checkbox" checked></label>
       <label>在数字键显示剩余个数<input id="tally" type="checkbox" checked></label>
       <div class="save-actions"><button class="secondary" type="button" id="saveFile">导出本局存档</button><button type="button" class="secondary" id="readSave">读取存档</button></div>
@@ -411,7 +428,8 @@ progress::-moz-progress-bar{background:#278877}
       <p id="saveInfo" role="status">换设备时，把导出的 JSON 文件传到另一台设备，再读取存档。</p>
       <button hidden class="primary" id="loadSave" type="button">确认载入</button>
       <p>方向键移动，1–9 输入，N 切换笔记，M 多选，Delete 擦除，Ctrl+Z / Y 撤销与重做。长按数字可锁定，再按一次解锁。</p>
-      <p>多选时可批量写笔记或着色。完整选中几个笼可查看笼和与 45 的差。自动候选单独显示，关闭即可恢复手写笔记。</p>
+      <p>直接拖过格子即可连选。按住 Shift 或打开「多选」可追加不相邻的格子。选中多格时，点数字只改空格笔记。半色键补齐这个数，整色键删掉这个数。</p>
+      <p>选好格子后点一个颜色，再点同色或斜线清色。彩环里有更多颜色。选中完整的笼可看合计，同一行、列或宫内还显示与 45 的差。关闭自动候选即可恢复手写笔记。</p>
       <p>「我卡住了」找全盘下一步。选一个空格点「问这格」（G），依次看技巧、区域、推导。需要铺垫时，可单独看推到目标格的过程，退出后原盘不变。</p>
       <p id="cageGuide">「填笼笔记」或 C 只看笼内余和与手动划线，行列宫留给你排除。划掉一组会删去其余组合都用不到的笔记。反过来，在同笼每个空格都删掉某个笔记数，包含它的组合会自动划虚线。在任一格补回该数即可解除对应限制。点虚线可补回这组缺的笔记。重填笼笔记会重置手删的笔记，保留手动划线。</p>
       <button class="secondary" id="reset" type="button">重置当前练习</button>
@@ -420,7 +438,7 @@ progress::-moz-progress-bar{background:#278877}
 
 
 </main>
-<footer><span>留一格　/　逐格讲解版 v0.5.2</span><span>进度保存在本机</span></footer>
+<footer><span>留一格　/　逐格讲解版 v0.5.3</span><span>进度保存在本机</span></footer>
 <script id="stock" type="application/json">[
 {"type":"classic","level":0,"givens":"032160008584200609017000200001900086806070900729604003060003804200009061098506307","solution":"932165478584237619617498235341952786856371942729684153165723894273849561498516327"},
 {"type":"classic","level":0,"givens":"410359000802004900900200040071930084598400000600010792025600819064100200180070036","solution":"417359628832764951956281347271936584598427163643815792725643819364198275189572436"},
@@ -1057,8 +1075,12 @@ function nextLogic(model,v,wanted=-1){
 }
 
 
-const markColors=['','#f7dca3','#c7ead4','#caddfa','#e4cef3'];
-const markNames=['清除标色','杏黄','薄荷绿','天蓝','紫藤'];
+const markColors=['','#f7dca3','#c7ead4','#caddfa','#e4cef3','#f9c6d2','#ffc59e','#afe5eb','#e1edab'];
+const markNames=['清除标色','杏黄','薄荷绿','天蓝','紫藤','樱粉','橙橘','湖蓝','青柠'];
+const highlights=[
+ ['松绿','#a6dbca','#117766'],['玫粉','#f6c6e7','#a43d78'],['海蓝','#b7dafb','#23679e'],
+ ['琥珀','#ffe19a','#985913'],['紫罗兰','#dac8fa','#6951a0']
+];
 const prefs=['glow','same','tidy','tally'];
 const typeNames={killer:'杀手',classic:'经典',diagonal:'对角线',hyper:'额外四宫'};
 const levelNames=['入门','中级','高级'];
@@ -1168,7 +1190,7 @@ function validGame(g,m=mode,fixed=moves){
  for(const s of [...g.past,g.current,...g.future]){
   if(!Number.isSafeInteger(s.step)||s.step<initialCount(m)||!s.cross)return false;
   s.noteCuts??=fill();
-  for(const [k,limit] of Object.entries({v:9,notes:1022,excluded:1022,marks:4,stamp:s.step,cuts:s.step,noteCuts:1022})){
+  for(const [k,limit] of Object.entries({v:9,notes:1022,excluded:1022,marks:markColors.length-1,stamp:s.step,cuts:s.step,noteCuts:1022})){
    if(!Array.isArray(s[k])||s[k].length!==81||s[k].some(n=>!Number.isInteger(n)||n<0||n>limit))return false;
   }
   if(fixed.some(([i,d])=>s.v[i]!==d))return false;
@@ -1182,7 +1204,7 @@ function save(){
  try{
    localStorage.setItem(prefix+'game:'+active.id,JSON.stringify(packHistory(game())));
    localStorage.setItem(prefix+'history',JSON.stringify(Object.fromEntries(progressMap)));
-   localStorage.setItem(prefix+'current',JSON.stringify({id:active.id,prefs:prefs.map(k=>$(k).checked)}));
+   localStorage.setItem(prefix+'current',JSON.stringify({id:active.id,prefs:prefs.map(k=>$(k).checked),highlight:$('selectionColor').selectedIndex}));
    localFail=false;
  }catch{localFail=true}
  $('storageNote').hidden=!localFail;
@@ -1214,6 +1236,7 @@ function restore(){
    else if([0,1,2].includes(legacy?.mode))chosen=legacy.mode;
    const settings=old?.prefs||legacy?.prefs;
    if(settings)prefs.forEach((k,i)=>$(k).checked=!!settings[i]);
+   if(Number.isInteger(old?.highlight)&&highlights[old.highlight])$('selectionColor').selectedIndex=old.highlight;
  }catch{}
  switchPuzzle(chosen);
 }
@@ -1394,25 +1417,31 @@ function fillCageNotes(all=false){
  notice(msg+(skipped?'另有 '+skipped+' 个笼无可用组合，已跳过。':''));
 }
 function isFinished(s){return s.v.every((d,i)=>d===answer[i])}
+// 拖选和逐个点选共用一套笔记规则。只统计实际可以切换这个数字的空格。
+function noteTargets(s,blanks,opts){
+ const banned=new Map();
+ return blanks.map(i=>{
+   let mask=ALL;
+   if(auto){
+     mask=autoMask(opts,s.v,i);
+     if(cages.length)mask|=s.excluded[i]&opts[cageId[i]].baseMasks[i];
+   }else if(cages.length){
+     const k=cageId[i];
+     if(!banned.has(k))banned.set(k,crossedDigits(s,k));
+     mask&=~banned.get(k)|s.noteCuts[i];
+   }
+   return {i,mask};
+ });
+}
 function enter(d){
  if(trace)return;
  const chosen=sel.filter(i=>!given(i));
  if(!chosen.length){notice('深色数字是练习起点，选一个空格试试。');return}
- if(!pencil&&sel.length>1){notice('多选可批量记候选或标色。填数时请单选一格。');return}
- if(pencil){
+ if(pencil||sel.length>1){
   const s=state(),blanks=chosen.filter(i=>!s.v[i]),bit=1<<d;
   if(!blanks.length){notice('先选空格，再写笔记。');return}
   const opts=auto?allOptions(s):null;
-  const valid=blanks.filter(i=>{
-    if(!cages.length)return !auto||!!(autoMask(opts,s.v,i)&bit);
-    const k=cageId[i];
-    if(auto){
-      const info=opts[k];
-      return !!(info.masks[i]&bit)||!!(s.excluded[i]&info.baseMasks[i]&bit);
-    }
-    // 支持把最后删掉的数写回来，即使它刚刚让所有相关组合都被划掉。
-    return !!(s.noteCuts[i]&bit)||!(crossedDigits(s,k)&bit);
-  });
+  const valid=noteTargets(s,blanks,opts).filter(t=>t.mask&bit).map(t=>t.i);
   if(!valid.length){notice(auto?'这个数不在当前自动候选中。':'这个数所在的组合已划掉，请先补回缺的数字或点组合恢复。');return}
   const remove=valid.every(i=>auto?!(s.excluded[i]&bit):(s.notes[i]&bit));
   commit((f,step)=>{
@@ -1480,7 +1509,7 @@ function choose(i,extend=false){
    return;
  }
  if(multi||extend){
-  multi=true;lock=false;pin=0;
+  lock=false;pin=0;
   if(sel.includes(i)){if(sel.length>1)sel=sel.filter(j=>j!==i)}
   else sel.push(i);
  }else sel=[i];
@@ -1645,7 +1674,8 @@ function board(opts){
    target=panel.err.i;bad=true;
    area=panel.err.cells||(active.practice&&target===20?topLeft:houses[target][2]);
  }
- const point=lock?pin:b[current],glow=$('glow').checked,same=$('same').checked;
+ const point=lock?pin:sel.length===1?b[current]:0,glow=$('glow').checked,same=$('same').checked;
+ const [,selectionFill,selectionStroke]=highlights[$('selectionColor').selectedIndex];
  const inCage=cages.length?cages[cageId[current]].slice(1):[];
  const tones=[],notes=[];
  let back='',overlay='',content='',lines='',border='';
@@ -1659,7 +1689,7 @@ function board(opts){
     if(inCage.includes(i)&&sel.length===1)tone='#dceee6';
     if(point&&same&&b[i]===point)tone='#b9e4d9';
     if(s.marks[i])tone=markColors[s.marks[i]];
-    if(chosen&&!s.marks[i])tone='#a6dbca';
+    if(chosen&&!s.marks[i])tone=selectionFill;
   }
   if(area.length)tone=area.includes(i)?'#d6eee5':(trace?'#fffefa':markColors[s.marks[i]]||'#fffefa');
   if(strike&&[39,40].includes(i))tone='#a4d6c6';
@@ -1667,7 +1697,7 @@ function board(opts){
   tones.push(tone);
   back+=rect(x,y,60,60,tone);
   if(i===target||chosen){
-    const stroke=i===target?(bad?'#af442b':'#b87817'):'#117766';
+    const stroke=i===target?(bad?'#af442b':'#b87817'):selectionStroke;
     overlay+=rect(x+1.55,y+1.55,56.9,56.9,'none','stroke="'+stroke+'" stroke-width="3" rx="3"');
   }
   let aria=coord(i)+(cages.length?'，笼和 '+cages[cageId[i]][0]:'');
@@ -1738,15 +1768,21 @@ function board(opts){
  $('hits').inert=!!trace;
  if(trace)return;
  const counts=digits.map(d=>b.filter(v=>v===d).length);
- $('digits').classList.toggle('pencilling',pencil);
+ const batch=sel.length>1?noteTargets(s,sel.filter(i=>!b[i]),opts):null;
+ $('digits').classList.toggle('pencilling',pencil||!!batch);
  for(const [index,button] of Array.from($('digits').children).entries()){
    const n=index+1,remaining=Math.max(0,9-counts[index]);
-   const active=pin===n||!lock&&(b[current]===n||pencil&&!!(notes[current]&(1<<n)));
+   const bit=1<<n,eligible=batch?.filter(t=>t.mask&bit);
+   const present=eligible?.filter(t=>notes[t.i]&bit).length;
+   const mixed=!!present&&present<eligible.length;
+   const active=batch?!!present&&!mixed:pin===n||!lock&&(b[current]===n||pencil&&!!(notes[current]&bit));
    button.classList.toggle('active',active);
    button.classList.toggle('zero',!remaining);
    button.classList.toggle('fixed',pin===n);
-   button.setAttribute('aria-pressed',!!active);
-   button.setAttribute('aria-label','数字 '+n+($('tally').checked?'，还剩 '+remaining+' 个':''));
+   button.setAttribute('aria-pressed',mixed?'mixed':!!active);
+   const action=batch?(eligible.length?(mixed?'部分格有，点按补齐':active?'点按移除':'点按添加')+'笔记 '+n:'没有可改的空格'):'';
+   button.title=action;
+   button.setAttribute('aria-label','数字 '+n+(action?'，'+action:'')+($('tally').checked?'，还剩 '+remaining+' 个':''));
    button.querySelector('small').textContent=remaining;
    button.querySelector('small').hidden=!$('tally').checked;
  }
@@ -1761,25 +1797,34 @@ function cageTools(opts){
  }
  const s=state(),k=cageId[focus()],{sum,empty,rest}=opts[k];
  const several=sel.length>1;
- const targets=selectedCages().filter(id=>opts[id].empty.length);
+ const selected=selectedCages(),oneCage=selected.length===1;
+ const targets=selected.filter(id=>opts[id].empty.length);
  $('cageNotes').disabled=!targets.length;
  $('cageNotes').textContent=targets.length>1?'填 '+targets.length+' 笼笔记':'填笼笔记';
  $('allCageNotes').disabled=!s.v.includes(0);
  $('position').textContent=several?'已选 '+sel.length+' 格':coord(focus());
- $('combinations').hidden=several;
- $('combinations').setAttribute('aria-expanded',combosOpen&&!several);
- $('combobox').hidden=several||!combosOpen;
+ $('combinations').hidden=!oneCage;
+ $('combinations').setAttribute('aria-expanded',combosOpen&&oneCage);
+ $('combobox').hidden=!oneCage||!combosOpen;
  if(several){
   const selectedSum=sel.reduce((a,i)=>a+s.v[i],0);
   const whole=opts.filter(c=>c.cells.every(i=>sel.includes(i)));
   const total=whole.reduce((a,c)=>a+c.sum,0);
   const filled=sel.filter(i=>s.v[i]).length;
   const common=houses[sel[0]].some(u=>sel.every(i=>u.includes(i)));
-  $('summary').textContent='已填和 '+selectedSum+(whole.length?' · 完整笼 '+total:' · 空 '+(sel.length-filled)+' 格')+(common&&whole.length?' · 45 差 '+(45-total):'');
-  return;
- }
- $('summary').textContent='笼和 '+sum+' · '+(empty.length?'余 '+rest+' / '+empty.length+' 格':'已填 '+(sum-rest));
- if(!combosOpen)return;
+  const stats=[];
+  if(filled)stats.push('已填和 '+selectedSum);
+  if(whole.length){
+    stats.push('完整笼 '+total);
+    if(common)stats.push('45 差 '+(45-total));
+  }else if(oneCage)stats.push('笼和 '+sum);
+  else if(filled<sel.length)stats.push('空 '+(sel.length-filled)+' 格');
+  $('summary').replaceChildren(...stats.map(text=>{
+    const item=document.createElement('span');
+    item.className='stat';item.textContent=text;return item;
+  }));
+ }else $('summary').textContent='笼和 '+sum+' · '+(empty.length?'余 '+rest+' / '+empty.length+' 格':'已填 '+(sum-rest));
+ if(!oneCage||!combosOpen)return;
  const {sets}=auto?opts[k]:optionsFor(k,s.v,{cageOnly:true});
  const container=$('comboList');
  container.innerHTML='';
@@ -1814,17 +1859,22 @@ function tools(opts){
  $('undo').disabled=!g.past.length;$('redo').disabled=!g.future.length;
  $('erase').disabled=!sel.some(i=>s.marks[i]||!given(i)&&(s.notes[i]||s.held?.[i]||s.excluded[i]||s.v[i]));
  for(const [id,on] of Object.entries({pencil,multi,auto,lock}))$(id).setAttribute('aria-pressed',on);
- Array.from($('swatches').children).forEach((b,index)=>b.setAttribute('aria-pressed',index<4&&sel.every(j=>s.marks[j]===index+1)));
+ for(const b of $('swatches').querySelectorAll('[data-mark]')){
+   const color=Number(b.dataset.mark);
+   if(color)b.setAttribute('aria-pressed',sel.every(j=>s.marks[j]===color));
+ }
+ $('selectionColor').style.backgroundColor=highlights[$('selectionColor').selectedIndex][1];
  $('lock').lastChild.nodeValue=pin?'已锁 '+pin:'锁数';
  const mask=auto?(autoMask(opts,s.v,focus())&~s.excluded[focus()]):s.notes[focus()];
  const list=digits.filter(d=>mask&(1<<d));
  const msg=pin?'点空格连续'+(pencil?'写候选 ':'填 ')+pin+'，再按数字解锁。'
   :lock?'先选要锁定的数字，再连续点格。'
-  :multi?'点格增减选区，可批量记候选、标色或擦除。'
+  :sel.length>1?sel.every(i=>s.v[i])?'点颜色标记选区。':'点数字改笔记，半色键可补齐。选颜色可整组标记。'
+  :multi?'点格增减选区，也可以直接拖动加选。'
   :list.length?(auto?'自动候选　':'手写笔记　')+list.join(' · ')
   :pencil?auto?'点击数字可排除或恢复自动候选。':'笔记模式 · 再点同一数字即可删除。'
   :given(focus())?'深色为起始数，蓝色为你的填写。'
-  :'';
+  :'直接拖动可选多格，点颜色即可标记。';
  notice(isFinished(s)?'全部填对了，这一局已完成。':g.branch?'已保留另一条进度。':msg);
  if(g.branch){
    const b=document.createElement('button');b.textContent='切换到第 '+g.branch.current.step+' 步';b.onclick=restoreBranch;$('status').append(b);
@@ -1933,6 +1983,61 @@ for(const i of indices){
  btn.onclick=e=>choose(i,e.shiftKey||e.ctrlKey||e.metaKey);
  $('hits').append(btn);
 }
+// 点按留给原生 click，跨格后才进入拖选。这样锁数时按下并不会立即落子。
+function bindSelection(grid){
+ let stroke=null,skipClick=false,frame=0;
+ grid.addEventListener('pointerdown',e=>{
+   const cell=e.target.closest('[data-cell]');
+   if(trace||!cell||!e.isPrimary||e.button!==0||stroke)return;
+   skipClick=false;
+   const start=Number(cell.dataset.cell);
+   stroke={id:e.pointerId,x:e.clientX,y:e.clientY,last:start,
+     before:{sel,lock,pin,panel},cells:new Set(multi||e.shiftKey||e.ctrlKey||e.metaKey?sel:[])};
+   stroke.cells.add(start);
+   cell.setPointerCapture(e.pointerId);
+ });
+ function move(e){
+   if(!stroke||stroke.id!==e.pointerId)return;
+   const g=stroke,r=grid.getBoundingClientRect();
+   const x=(e.clientX-r.left)*9/r.width,y=(e.clientY-r.top)*9/r.height;
+   if(x<0||x>=9||y<0||y>=9){skipClick=true;return}
+   const next=Math.floor(y)*9+Math.floor(x);
+   if(next===g.last||!g.moving&&Math.hypot(e.clientX-g.x,e.clientY-g.y)<5)return;
+   // 快速划过时补上相邻采样之间的格子，斜划只选沿途格，折返不反选。
+   const a=col(g.last),b=row(g.last),dx=col(next)-a,dy=row(next)-b;
+   const count=Math.max(Math.abs(dx),Math.abs(dy));
+   for(let n=1;n<=count;n++)g.cells.add(Math.round(b+dy*n/count)*9+Math.round(a+dx*n/count));
+   g.last=next;
+   g.moving=skipClick=true;
+   lock=false;pin=0;
+   sel=[...g.cells];
+   if(!frame)frame=requestAnimationFrame(()=>{frame=0;render()});
+ }
+ function finish(e){
+   if(!stroke||stroke.id!==e.pointerId)return;
+   const cancel=e.type!=='pointerup';
+   if(!cancel)move(e);
+   const g=stroke;
+   stroke=null;
+   if(cancel){
+     skipClick=true;
+     ({sel,lock,pin,panel}=g.before);
+   }
+   if(frame){cancelAnimationFrame(frame);frame=0}
+   if(g.moving)render();
+ }
+ grid.addEventListener('pointermove',move);
+ // 避免浏览器把单指快划当作惯性滚动，吞掉松手后的第一次点按。双指仍能缩放。
+ grid.addEventListener('touchmove',e=>{
+   if(stroke&&e.touches.length===1&&e.cancelable)e.preventDefault();
+ },{passive:false});
+ for(const type of ['pointerup','pointercancel','lostpointercapture'])grid.addEventListener(type,finish);
+ grid.addEventListener('click',e=>{
+   if(skipClick&&e.detail){e.stopPropagation();e.preventDefault()}
+ },true);
+ grid.addEventListener('contextmenu',e=>{if(stroke)e.preventDefault()});
+}
+bindSelection($('hits'));
 for(const d of digits){
  const btn=document.createElement('button');
  btn.innerHTML=d+'<small></small>';
@@ -1947,11 +2052,27 @@ for(const d of digits){
  btn.onclick=e=>{if(!held||!e.detail)digitInput(d);held=false};
  $('digits').append(btn);
 }
-for(const i of [1,2,3,4,0]){
+for(const [name] of highlights)$('selectionColor').add(new Option(name));
+$('selectionColor').onchange=()=>{save();render()};
+function showColors(on){
+ $('extraColors').hidden=!on;
+ $('moreColors').setAttribute('aria-expanded',on);
+}
+$('moreColors').onclick=()=>showColors($('extraColors').hidden);
+document.addEventListener('pointerdown',e=>{
+ if(!$('extraColors').hidden&&!$('swatches').contains(e.target))showColors(false);
+});
+for(const i of [1,2,3,4,0,5,6,7,8]){
  const btn=document.createElement('button');
+ btn.dataset.mark=i;
  btn.setAttribute('aria-label',markNames[i]);btn.title=markNames[i];
  btn.innerHTML='<i class="'+(i?'':'clear')+'" style="background-color:'+markColors[i]+'"></i>';
- btn.onclick=()=>mark(i);$('swatches').append(btn);
+ btn.onclick=()=>{
+   showColors(false);mark(i);
+   if(i>4)$('moreColors').focus({preventScroll:true});
+ };
+ if(i>4)$('extraColors').append(btn);
+ else $('moreColors').before(btn);
 }
 $('modes').onchange=e=>{selectEntry(e.target.selectedIndex);e.target.blur()};
 $('combinations').onclick=()=>{combosOpen=!combosOpen;render()};
@@ -1960,7 +2081,7 @@ $('allCageNotes').onclick=()=>fillCageNotes(true);
 $('pencil').onclick=()=>{pencil=!pencil;render()};
 $('auto').onclick=()=>{auto=!auto;panel=null;render()};
 $('lock').onclick=()=>toggleLock();
-$('multi').onclick=()=>{multi=!multi;pin=0;lock=false;sel=[focus()];render()};
+$('multi').onclick=()=>{multi=!multi;pin=0;lock=false;if(!multi)sel=[focus()];render()};
 $('undo').onclick=()=>travel(false);
 $('redo').onclick=()=>travel(true);
 $('erase').onclick=erase;
@@ -1985,6 +2106,9 @@ $('reset').onclick=e=>{
 document.addEventListener('keydown',e=>{
  if($('library').open||$('settings').open||e.altKey||e.target.tagName==='SELECT')return;
  const key=e.key.toLowerCase();
+ if(key==='escape'&&!$('extraColors').hidden){
+   showColors(false);$('moreColors').focus({preventScroll:true});e.preventDefault();return;
+ }
  if(trace){
    if(key==='escape')$('exit').click();
    return;
@@ -2005,7 +2129,12 @@ document.addEventListener('keydown',e=>{
  }else if(['arrowup','arrowdown','arrowleft','arrowright'].includes(key)){
   const i=focus();
   const next=i+({arrowup:row(i)?-9:0,arrowdown:row(i)<8?9:0,arrowleft:col(i)?-1:0,arrowright:col(i)<8?1:0})[key];
-  if(e.shiftKey)choose(next,true);
+  if(e.shiftKey){
+    pin=0;lock=false;
+    if(next===sel[sel.length-2])sel.pop();
+    else if(next!==i)sel=[...sel.filter(j=>j!==next),next];
+    render();
+  }
   else {multi=false;sel=[next];render()}
   $('hits').children[next].focus({preventScroll:true});
  }else return;
