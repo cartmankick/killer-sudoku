@@ -146,9 +146,10 @@ progress::-moz-progress-bar{background:#278877}
 .combolist button{padding:6px 10px;color:var(--deep);background:var(--faint);border-radius:7px;font-size:15px;font-variant-numeric:tabular-nums}
 .combolist button[aria-pressed=true]{text-decoration:line-through;background:#edece7;color:#757971}
 .combolist button[data-notes]{text-decoration:line-through dashed;background:#faefd9;color:#805921}
-.toolrow{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:14px 0}
+.toolrow{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:14px 0}
 .toolrow button{flex-direction:column;justify-content:center;font-size:13px;font-weight:500;color:#335450;gap:5px;padding:10px 0;line-height:1.25}
 .toolrow .ico{width:21px;height:21px}
+#sumNote.ready{background:#f1e8fa;color:#683992}
 #edit button[aria-pressed=true]:is(.toolrow button,.extras>button){background:var(--deep);color:white}
 .keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
 .keypad button{display:flex;align-items:center;justify-content:center;position:relative;min-width:0;padding:0;background:var(--white);color:#154f49;border:1px solid #cfdcd4;box-shadow:0 2px 0 #dce5dd;font-size:31px;font-weight:550;line-height:1;min-height:clamp(59px,8.6svh,79px);border-radius:12px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -178,6 +179,23 @@ progress::-moz-progress-bar{background:#278877}
 .status{gap:8px;min-height:36px;font-size:13px;color:var(--dim);padding:3px 8px}
 .status:empty{display:none}
 .status button{font-weight:600;color:var(--deep);text-decoration:underline}
+#status.hasSums{flex-wrap:wrap;gap:5px;padding:2px 0}
+#status .sumLink{display:inline-flex;align-items:center;gap:6px;min-height:32px;border-radius:9px;padding:4px 9px;font-size:13px;line-height:1.3;text-decoration:none}
+.sumLink .ico{width:14px;height:14px}
+#sumDialog{width:min(354px,93vw);border:1px solid var(--line);border-radius:18px;padding:18px 20px 20px;background:var(--white);color:var(--ink)}
+#sumDialog::backdrop{background:#102c295c}
+#sumDialog h2{margin:0;font-size:20px}
+#sumDialog .line button{padding:6px 0 6px 10px}
+#sumMembers{font-size:14px;line-height:1.65;margin:12px 0;max-height:5em;overflow:auto;overflow-wrap:anywhere}
+#sumDialog label{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600}
+#sumLetter{display:grid;place-items:center;border-radius:8px;min-width:30px;padding:2px 6px}
+#sumValue{flex:1;min-width:0;width:80px;border:1px solid #aac0b6;border-radius:10px;height:46px;font-weight:600;font-size:22px;text-align:center;background:#fff;color:var(--deep)}
+#sumValue:focus{outline:2px solid var(--deep);outline-offset:1px}
+#sumValue::placeholder{font-size:15px;font-weight:400}
+#sumInfo{font-size:13px;line-height:1.6;margin:10px 0 15px;color:var(--dim)}
+#sumInfo.error,#deleteSum{color:#a13e2d}
+#sumDialog .pair{gap:10px;display:flex;margin:0}
+#sumDialog .pair button{min-height:44px;padding:9px 14px;white-space:nowrap;font-size:15px}
 .smalltools{margin-top:12px;padding-top:11px;gap:5px;border-top:1px solid var(--line)}
 .smalltools #hint{background:#e1ece6;color:var(--deep);font-weight:650;margin-right:auto;padding:10px 16px}
 .smalltools #hint[aria-expanded=true],.smalltools #hint:hover{background:var(--deep);color:white}
@@ -372,6 +390,7 @@ progress::-moz-progress-bar{background:#278877}
           <button id="erase" data-icon="erase" title="擦除 Delete">擦除</button>
           <button id="pencil" data-icon="pen" title="切换笔记 N" aria-pressed="false">笔记</button>
           <button id="multi" data-icon="select" title="直接拖动选格，打开多选可点选不相邻的格子（M）" aria-pressed="false">多选</button>
+          <button id="sumNote" data-icon="sum" title="给选中的格子记下合计（S）" aria-keyshortcuts="S" aria-haspopup="dialog" aria-controls="sumDialog">记和</button>
         </div>
         <div class="keypad" id="digits" role="group" aria-label="数字键"></div>
         <div class="extras">
@@ -435,6 +454,15 @@ progress::-moz-progress-bar{background:#278877}
     </div>
   </dialog>
   <p id="storageNote" hidden role="alert">当前进度未能写入浏览器存储，请在关闭页面前检查存储空间。</p>
+  <dialog id="sumDialog" aria-labelledby="sumTitle">
+    <form id="sumForm">
+      <div class="line"><h2 id="sumTitle">和数笔记</h2><button type="button" id="cancelSum">取消</button></div>
+      <p id="sumMembers"></p>
+      <label><span id="sumLetter"></span>合计<input id="sumValue" aria-label="合计" aria-describedby="sumMembers sumInfo" inputmode="numeric" enterkeyhint="done" autocomplete="off" autofocus></label>
+      <p id="sumInfo" role="status"></p>
+      <div class="pair"><button id="deleteSum" type="button" class="secondary">删除这组</button><button class="primary" id="saveSum">保存笔记</button></div>
+    </form>
+  </dialog>
   <dialog id="pauseBox" aria-labelledby="pauseTitle">
     <form method="dialog">
       <h2 id="pauseTitle">本题已暂停</h2>
@@ -457,6 +485,7 @@ progress::-moz-progress-bar{background:#278877}
       <p>点棋盘上方的时间可暂停。切到后台、打开题库和设置、查看推演时自动暂停。换题分别计时，全部填对后停表。</p>
       <p>方向键移动，1–9 输入，N 切换笔记，M 多选，Delete 擦除，Ctrl+Z / Y 撤销与重做。长按数字可锁定，再按一次解锁。</p>
       <p>直接拖过格子即可连选。按住 Shift 或打开「多选」可追加不相邻的格子。选中多格时，点数字只改空格笔记。半色键补齐这个数，整色键删掉这个数。</p>
+      <p>选中两格或更多格，点「记和」（S）输入总和。可以跨宫、跨笼。右上角的 A12 表示 A 组加起来是 12。点一格会标出同组格，点下方的组名可修改或删除。圆点表示这格有多组笔记。记和不改变候选或原题规则。</p>
       <p>选好格子后点一个颜色，再点同色或斜线清色。彩环里有更多颜色。选中完整的笼可看合计，同一行、列或宫内还显示与 45 的差。关闭自动候选即可恢复手写笔记。</p>
       <p>「我卡住了」找全盘下一步。选一个空格点「问这格」（G），依次看技巧、区域、推导。需要铺垫时，可单独看推到目标格的过程，退出后原盘不变。</p>
       <p id="cageGuide">「填笼笔记」或 C 只看笼内余和与手动划线，行列宫留给你排除。划掉一组会删去其余组合都用不到的笔记。反过来，在同笼每个空格都删掉某个笔记数，包含它的组合会自动划虚线。在任一格补回该数即可解除对应限制。点虚线可补回这组缺的笔记。重填笼笔记会重置手删的笔记，保留手动划线。</p>
@@ -466,7 +495,7 @@ progress::-moz-progress-bar{background:#278877}
 
 
 </main>
-<footer><span>留一格　/　逐格讲解版 v0.5.4</span><span>进度保存在本机</span></footer>
+<footer><span>留一格　/　逐格讲解版 v0.5.5</span><span>进度保存在本机</span></footer>
 <script id="stock" type="application/json">[
 {"type":"classic","level":0,"givens":"032160008584200609017000200001900086806070900729604003060003804200009061098506307","solution":"932165478584237619617498235341952786856371942729684153165723894273849561498516327"},
 {"type":"classic","level":0,"givens":"410359000802004900900200040071930084598400000600010792025600819064100200180070036","solution":"417359628832764951956281347271936584598427163643815792725643819364198275189572436"},
@@ -1154,7 +1183,7 @@ function setPuzzle(m){
  panel=playback=null;trace=pin=0;multi=pencil=auto=combosOpen=lock=false;
 }
 function newGame(m){
- const s={v:fill(),notes:fill(),excluded:fill(),marks:fill(),cross:{},stamp:fill(),cuts:fill(),noteCuts:fill(),step:initialCount(m)};
+ const s={v:fill(),notes:fill(),excluded:fill(),marks:fill(),cross:{},sumNotes:[],stamp:fill(),cuts:fill(),noteCuts:fill(),step:initialCount(m)};
  for(const [i,d] of moves)s.v[i]=d;
  if(m===1)for(const [i,list] of Object.entries({33:[2,3,5],36:[2,3,8],42:[3,4,8],49:[2,3]}))s.notes[i]=list.reduce((mask,d)=>mask|1<<d,0);
  const past=[];
@@ -1216,6 +1245,21 @@ function syncClock(){
 }
 const frameFields=['v','notes','excluded','marks','stamp','cuts','noteCuts'];
 const frameSize=81*frameFields.length;
+// 和数笔记只属于玩家的历史记录，不加入题面的笼、候选计算或教练的推理依据。
+const maxNoteSum=n=>Math.min(n*9,405);
+function validSumNotes(notes){
+ if(notes===undefined)return true;
+ if(!Array.isArray(notes))return false;
+ const ids=new Set(),groups=new Set();
+ for(const note of notes){
+   const {id,total,cells}=note||{};
+   if(!Number.isSafeInteger(id)||id<0||ids.has(id)||!Array.isArray(cells)||cells.length<2||cells.length>81)return false;
+   if(cells.some((i,j)=>!Number.isInteger(i)||i<0||i>=81||j>0&&cells[j-1]>=i))return false;
+   if(!Number.isInteger(total)||total<cells.length||total>maxNoteSum(cells.length)||groups.has(cells.join()))return false;
+   ids.add(id);groups.add(cells.join());
+ }
+ return true;
+}
 // 每题独立保存。历史以相邻快照之间的改动存储，便于大量题目保留撤销记录。
 function packHistory(g){
  // 只存原笔记、主动删除和手动划线。自动划线和暂时隐藏的数字在读取时重新计算。
@@ -1230,7 +1274,9 @@ function packHistory(g){
   const a=frames[j-1],b=frames[j],diff=[];
   for(const [x,f] of frameFields.entries())for(const i of indices)if(a[f][i]!==b[f][i])diff.push(81*x+i,b[f][i]);
   const row=[b.step,diff];
-  if(JSON.stringify(a.cross)!==JSON.stringify(b.cross))row.push(b.cross);
+  const changedSums=JSON.stringify(a.sumNotes||[])!==JSON.stringify(b.sumNotes||[]);
+  if(changedSums||JSON.stringify(a.cross)!==JSON.stringify(b.cross))row.push(b.cross);
+  if(changedSums)row.push(b.sumNotes||[]);
   data.push(row);
  }
  return {at:g.past.length,data,branch:g.branch?packHistory(g.branch):null};
@@ -1240,13 +1286,14 @@ function unpackHistory(h){
  const legacyNotes=frames[0].noteCuts===undefined;
  frames[0].noteCuts??=fill();
  for(let j=1;j<h.data.length;j++){
-  const s=copy(frames[j-1]),[step,diff,cross]=h.data[j];
+  const s=copy(frames[j-1]),[step,diff,cross,sumNotes]=h.data[j];
   s.step=step;
   for(let t=0;t<diff.length;t+=2){
     const pos=diff[t];
     s[frameFields[Math.floor(pos/81)]][pos%81]=diff[t+1];
   }
   if(cross)s.cross=cross;
+  if(sumNotes!==undefined)s.sumNotes=sumNotes;
   if(legacyNotes){
     // 旧存档只从数字未变的操作还原主动删数，不把落子时的自动清理当成手删。
     const prev=frames[j-1],sameBoard=s.v.every((d,i)=>prev.v[i]===d);
@@ -1262,7 +1309,7 @@ function unpackHistory(h){
 function validGame(g,m=mode,fixed=moves){
  if(!g?.current)return false;
  for(const s of [...g.past,g.current,...g.future]){
-  if(!Number.isSafeInteger(s.step)||s.step<initialCount(m)||!s.cross)return false;
+  if(!Number.isSafeInteger(s.step)||s.step<initialCount(m)||!s.cross||!validSumNotes(s.sumNotes))return false;
   s.noteCuts??=fill();
   for(const [k,limit] of Object.entries({v:9,notes:1022,excluded:1022,marks:markColors.length-1,stamp:s.step,cuts:s.step,noteCuts:1022})){
    if(!Array.isArray(s[k])||s[k].length!==81||s[k].some(n=>!Number.isInteger(n)||n<0||n>limit))return false;
@@ -1606,7 +1653,78 @@ function toggleLock(n=0){
  if(lock){multi=false;sel=[focus()]}
  render();
 }
-function notice(text){$('status').textContent=text}
+function notice(text){$('status').classList.remove('hasSums');$('status').textContent=text}
+const sumPalette=[['#703897','#f0e2fb'],['#a54a22','#ffead6'],['#275a97','#dceafa'],['#8e355e','#fce0ed'],['#11645f','#d2f3ea']];
+const sumColors=note=>sumPalette[note.id%sumPalette.length];
+function sumTag(id){
+ let name='';
+ do{name=String.fromCharCode(65+id%26)+name;id=Math.floor(id/26)-1}while(id>=0);
+ return name;
+}
+function selectedSums(){
+ return (state().sumNotes||[]).filter(n=>sel.length===1?n.cells.includes(focus()):
+    n.cells.length===sel.length&&n.cells.every(i=>sel.includes(i)));
+}
+function sumControls(){
+ const matches=selectedSums(),btn=$('sumNote');
+ btn.classList.toggle('ready',!!matches.length||sel.length>1);
+ btn.title=matches.length?'修改或删除和数笔记（S）':'选中两格或更多格，记下总和（S）';
+ if(!matches.length)return;
+ const status=$('status');
+ if(!game().branch&&!isFinished(state()))notice('');
+ status.classList.add('hasSums');
+ for(const note of matches){
+   const [ink,fill]=sumColors(note),link=document.createElement('button');
+   const group=sumTag(note.id)+' 组 · 和 '+note.total;
+   const cells=note.cells.map(coord).join(' + ');
+   link.textContent=group+' · '+(matches.length===1&&note.cells.length<=3?cells:note.cells.length+' 格');
+   link.title='编辑 '+group+'（'+cells+'）';
+   link.setAttribute('aria-label',link.title);link.className='sumLink';
+   link.style.backgroundColor=fill;link.style.color=ink;
+   link.append($('pencil').querySelector('svg').cloneNode(true));
+   link.onclick=()=>editSum(note);status.append(link);
+ }
+}
+let sumDraft=null;
+function editSum(note=selectedSums()[0]){
+ if(trace)return;
+ if(!note&&sel.length<2){
+   lock=false;pin=0;multi=true;render();
+   notice('再点要一起求和的格子，然后点「记和」。');
+   return;
+ }
+ const notes=state().sumNotes||[];
+ let id=0;
+ while(notes.some(n=>n.id===id))id++;
+ sumDraft=note||{id,cells:sel.slice().sort((a,b)=>a-b)};
+ const {cells,total}=sumDraft,[ink,fill]=sumColors(sumDraft);
+ $('sumLetter').textContent=sumTag(sumDraft.id);
+ $('sumLetter').style.color=ink;$('sumLetter').style.backgroundColor=fill;
+ $('sumMembers').textContent=cells.length+' 格 · '+cells.map(coord).join(' + ');
+ $('deleteSum').hidden=!note;
+ $('sumInfo').classList.remove('error');
+ $('sumInfo').textContent='总和会标在每格右上角，只作笔记。';
+ const input=$('sumValue');
+ input.placeholder=cells.length+' – '+maxNoteSum(cells.length);input.value=total??'';
+ $('sumDialog').showModal();input.focus();input.select();
+}
+function changeSum(remove){
+ const {id,cells,total:before}=sumDraft;
+ const input=$('sumValue'),raw=input.value.trim(),total=Number(raw);
+ if(!remove&&(!/^[0-9]{1,3}$/.test(raw)||total<cells.length||total>maxNoteSum(cells.length))){
+   $('sumInfo').classList.add('error');
+   $('sumInfo').textContent='请输入 '+cells.length+' 到 '+maxNoteSum(cells.length)+' 之间的整数。';
+   input.focus();input.select();return;
+ }
+ $('sumDialog').close();
+ if(!remove&&total===before)return;
+ multi=lock=false;pin=0;
+ commit(s=>{
+   s.sumNotes=(s.sumNotes||[]).filter(n=>n.id!==id);
+   if(!remove)s.sumNotes.unshift({id,cells,total});
+   return true;
+ });
+}
 function openHelp(data){
  panel=data;combosOpen=false;render();
  if(window.innerWidth<=765)$('coach').scrollIntoView({block:'nearest'});
@@ -1757,6 +1875,9 @@ function board(opts){
  const point=lock?pin:sel.length===1?b[current]:0,glow=$('glow').checked,same=$('same').checked;
  const [,selectionFill,selectionStroke]=highlights[$('selectionColor').selectedIndex];
  const inCage=cages.length?cages[cageId[current]].slice(1):[];
+ const activeSums=trace?[]:selectedSums();
+ const sumsAt=indices.map(()=>[]);
+ if(!trace)for(const note of s.sumNotes||[])for(const cell of note.cells)sumsAt[cell].push(note);
  const tones=[],notes=[];
  let back='',overlay='',content='',lines='',border='';
  for(const i of indices){
@@ -1764,6 +1885,7 @@ function board(opts){
   const extra=units.slice(27).some(u=>u.includes(i));
   let tone=extra?'#f7edd7':'#fffefa';
   const chosen=sel.includes(i)&&!trace;
+  const local=sumsAt[i],linked=local.find(n=>activeSums.includes(n)),sumNote=linked||local[0];
   if(!trace){
     if(glow&&sel.length===1&&peers[current].includes(i))tone=extra?'#e5e9cc':'#eff4ef';
     if(inCage.includes(i)&&sel.length===1)tone='#dceee6';
@@ -1781,18 +1903,30 @@ function board(opts){
     overlay+=rect(x+1.55,y+1.55,56.9,56.9,'none','stroke="'+stroke+'" stroke-width="3" rx="3"');
   }
   let aria=coord(i)+(cages.length?'，笼和 '+cages[cageId[i]][0]:'');
+  if(sumNote){
+    const [dark,pale]=sumColors(sumNote),text=sumTag(sumNote.id)+sumNote.total;
+    if(linked&&!chosen&&i!==target&&!area.length){
+      overlay+=rect(x+1.9,y+1.9,56.2,56.2,'none','stroke="'+dark+'" stroke-width="2.6" rx="3"');
+    }
+    const color=linked?'#fff':dark;
+    const fit=text.length>3?' textLength="24" lengthAdjust="spacingAndGlyphs"':'';
+    overlay+='<g data-sum-cell="'+i+'">'+rect(x+29,y+3,28,15,linked?dark:pale,'rx="3"')
+      +'<text x="'+(x+43)+'" y="'+(y+15.1)+'" fill="'+color+'" font-size="13.1" font-weight="700" text-anchor="middle"'+fit+'>'+text+'</text>'
+      +(local.length>1?'<circle cx="'+(x+29)+'" cy="'+(y+5)+'" r="2.8" fill="'+dark+'" stroke="white" stroke-width="1"/>':'')+'</g>';
+    for(const n of local)aria+='，和数笔记 '+sumTag(n.id)+' 组 '+n.cells.length+' 格合计 '+n.total;
+  }
   if(extra)for(const u of houses[i].slice(3))aria+='，'+model.names[units.indexOf(u)];
   const mask=trace||b[i]?0:auto?(autoMask(opts,b,i)&~s.excluded[i]):s.notes[i];
   notes.push(mask);
   if(b[i]){
     aria+='，'+(given(i)?'起始数':'填入')+b[i];
     const color=i===target?(bad?'#a83726':ochre):given(i)?ink:'#1765ab';
-    content+=label(x+30.8,y+43.8,b[i],31,color,given(i)?600:520);
+    content+=label(x+30.8,y+(sumNote?45.5:43.8),b[i],31,color,given(i)?600:520);
   }else if(mask){
     const list=digits.filter(d=>mask&(1<<d));
     aria+='，候选 '+list.join('、');
     const wide=list.length<=3;
-    const head=cages.length&&cages[cageId[i]][1]===i;
+    const head=!!sumNote||cages.length&&cages[cageId[i]][1]===i;
     list.forEach((d,j)=>{
       const cx=x+30+16*(wide?j-(list.length-1)/2:(d-1)%3-1);
       const cy=y+(wide?39:(head?28:20)+Math.floor((d-1)/3)*(head?12.2:15.5));
@@ -2040,7 +2174,7 @@ function render(){
    $('next').textContent=trace===steps.length?'返回原盘':'下一步 →';
    return;
  }
- cageTools(opts);tools(opts);showCoach();
+ cageTools(opts);tools(opts);sumControls();showCoach();
 }
 
 const iconPaths={
@@ -2050,6 +2184,7 @@ const iconPaths={
  erase:'m3 13 10-10a2 2 0 0 1 3 0l5 5a2 2 0 0 1 0 3L11 21H8l-5-5a2 2 0 0 1 0-3ZM8 8l8 8m-6 5h11',
  pen:'m4 15 12-12a2 2 0 0 1 3 0l2 2a2 2 0 0 1 0 3L9 20l-6 1 1-6ZM14 5l5 5',
  select:'M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5 M9 12l2 2 4-4',
+ sum:'M19 7V4H5l8 8-8 8h14v-3',
  lock:'M7 10V7a5 5 0 1 1 10 0v3M6 10h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Zm6 4v3',
  grid:'M3 3h18v18H3zM3 9h18M3 15h18M9 3v18m6 0V3',
  sliders:'M3 7h5m4 0h9M3 17h10m4 0h4M8 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0Zm5 10a2 2 0 1 0 4 0 2 2 0 1 0-4 0Z',
@@ -2163,6 +2298,10 @@ $('pencil').onclick=()=>{pencil=!pencil;render()};
 $('auto').onclick=()=>{auto=!auto;panel=null;render()};
 $('lock').onclick=()=>toggleLock();
 $('multi').onclick=()=>{multi=!multi;pin=0;lock=false;if(!multi)sel=[focus()];render()};
+$('sumNote').onclick=()=>editSum();
+$('sumForm').onsubmit=e=>{e.preventDefault();changeSum(false)};
+$('deleteSum').onclick=()=>changeSum(true);
+$('cancelSum').onclick=()=>$('sumDialog').close();
 $('undo').onclick=()=>travel(false);
 $('redo').onclick=()=>travel(true);
 $('erase').onclick=erase;
@@ -2193,7 +2332,7 @@ $('reset').onclick=e=>{
  $('settings').close();save();render();
 };
 document.addEventListener('keydown',e=>{
- if($('library').open||$('settings').open||$('pauseBox').open||e.altKey||e.target.tagName==='SELECT')return;
+ if($('library').open||$('settings').open||$('pauseBox').open||$('sumDialog').open||e.altKey||e.target.tagName==='SELECT')return;
  const key=e.key.toLowerCase();
  if(key==='escape'&&!$('extraColors').hidden){
    showColors(false);$('moreColors').focus({preventScroll:true});e.preventDefault();return;
@@ -2211,6 +2350,7 @@ document.addEventListener('keydown',e=>{
  else if(key==='n')$('pencil').click();
  else if(key==='c')$('cageNotes').click();
  else if(key==='m')$('multi').click();
+ else if(key==='s')$('sumNote').click();
  else if(key==='h')ask('hint');
  else if(key==='g')ask('cellHelp');
  else if(key==='escape'){
@@ -2410,9 +2550,10 @@ function validateHistory(h,n,p){
  for(const part of [h,h.branch].filter(Boolean)){
    const {data,at}=part;
    if(!Array.isArray(data)||!Number.isInteger(at)||at<0||at>=data.length||data.length>10000)invalid();
-   if(data[0]?.step!==initialCount(n)||!crossOK(data[0].cross))invalid();
+   if(data[0]?.step!==initialCount(n)||!crossOK(data[0].cross)||!validSumNotes(data[0].sumNotes))invalid();
    for(let k=1;k<data.length;k++){
-     const [step,diff,cross]=data[k];
+     const [step,diff,cross,sumNotes]=data[k];
+     if(!validSumNotes(sumNotes))invalid();
      if(step!==initialCount(n)+k||!Array.isArray(diff)||diff.length%2||diff.length>2*frameSize||(cross!==undefined&&!crossOK(cross)))invalid();
      for(let t=0;t<diff.length;t+=2)if(!Number.isInteger(diff[t])||diff[t]<0||diff[t]>=frameSize||!Number.isInteger(diff[t+1]))invalid();
    }
