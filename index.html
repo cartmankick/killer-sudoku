@@ -179,9 +179,17 @@ progress::-moz-progress-bar{background:#278877}
 .status{gap:8px;min-height:36px;font-size:13px;color:var(--dim);padding:3px 8px}
 .status:empty{display:none}
 .status button{font-weight:600;color:var(--deep);text-decoration:underline}
-#status.hasSums{flex-wrap:wrap;gap:5px;padding:2px 0}
-#status .sumLink{display:inline-flex;align-items:center;gap:6px;min-height:32px;border-radius:9px;padding:4px 9px;font-size:13px;line-height:1.3;text-decoration:none}
+.sumBar{display:flex;align-items:center;gap:6px;border-radius:10px;margin-top:6px;padding:4px 6px 4px 10px}
+.sumBar button{font-size:14px;font-weight:600;min-height:36px;padding:6px 8px;white-space:nowrap}
+.sumBar button:hover{background:#ffffff85}
+.sumBar .sumLink{display:inline-flex;align-items:center;gap:6px;margin-right:auto;padding-inline:3px;white-space:normal;text-align:left}
 .sumLink .ico{width:14px;height:14px}
+.sumBar .groupFill{background:var(--white);border:1px solid #19342d22;border-radius:8px;padding-inline:11px}
+.groupCombos{margin-top:5px;border:1px solid var(--line);border-radius:11px;background:var(--white);padding:10px 13px;color:var(--dim);font-size:13px}
+.groupCombos .combolist{max-height:min(210px,30svh);overflow:auto;overscroll-behavior:contain}
+.groupCombos .combolist button{max-width:100%;overflow-wrap:anywhere}
+.sumHint{font-size:12px;margin-top:6px}
+@media(max-width:885px){.sumBar{padding:3px 4px 3px 9px;gap:4px}.sumBar button{font-size:13px;padding-inline:6px}.groupCombos{padding:8px 10px}}
 #sumDialog{width:min(354px,93vw);border:1px solid var(--line);border-radius:18px;padding:18px 20px 20px;background:var(--white);color:var(--ink)}
 #sumDialog::backdrop{background:#102c295c}
 #sumDialog h2{margin:0;font-size:20px}
@@ -384,6 +392,7 @@ progress::-moz-progress-bar{background:#278877}
           <div id="comboList"></div>
           <button id="allCageNotes">给全盘所有笼填笔记</button>
         </div>
+        <div id="sumRows" hidden></div>
         <div class="toolrow" role="group" aria-label="填数工具">
           <button id="undo" data-icon="undo" title="撤销 Ctrl+Z">撤销</button>
           <button id="redo" data-icon="redo" title="重做 Ctrl+Y">重做</button>
@@ -485,7 +494,8 @@ progress::-moz-progress-bar{background:#278877}
       <p>点棋盘上方的时间可暂停。切到后台、打开题库和设置、查看推演时自动暂停。换题分别计时，全部填对后停表。</p>
       <p>方向键移动，1–9 输入，N 切换笔记，M 多选，Delete 擦除，Ctrl+Z / Y 撤销与重做。长按数字可锁定，再按一次解锁。</p>
       <p>直接拖过格子即可连选。按住 Shift 或打开「多选」可追加不相邻的格子。选中多格时，点数字只改空格笔记。半色键补齐这个数，整色键删掉这个数。</p>
-      <p>选中两格或更多格，点「记和」（S）输入总和。可以跨宫、跨笼。右上角的 A12 表示 A 组加起来是 12。点一格会标出同组格，点下方的组名可修改或删除。圆点表示这格有多组笔记。记和不改变候选或原题规则。</p>
+      <p>选中两格或更多格，点「记和」（S）输入总和。右上角的 A12 表示 A 组加起来是 12。点一格会标出同组格，点组名可修改或删除。圆点表示这格有多组笔记。</p>
+      <p>在彩色组名旁点「组合」查看余和排法，点「填组笔记」只写这组的空格。组内互不限制的格子可以重复，如 6 + 6。同行、同列、同宫、同笼或同一额外区域的格子不能重复。组外排除留给你。点组合可划掉或恢复，重填会重置组内手删的笔记，保留手动划线。</p>
       <p>选好格子后点一个颜色，再点同色或斜线清色。彩环里有更多颜色。选中完整的笼可看合计，同一行、列或宫内还显示与 45 的差。关闭自动候选即可恢复手写笔记。</p>
       <p>「我卡住了」找全盘下一步。选一个空格点「问这格」（G），依次看技巧、区域、推导。需要铺垫时，可单独看推到目标格的过程，退出后原盘不变。</p>
       <p id="cageGuide">「填笼笔记」或 C 只看笼内余和与手动划线，行列宫留给你排除。划掉一组会删去其余组合都用不到的笔记。反过来，在同笼每个空格都删掉某个笔记数，包含它的组合会自动划虚线。在任一格补回该数即可解除对应限制。点虚线可补回这组缺的笔记。重填笼笔记会重置手删的笔记，保留手动划线。</p>
@@ -495,7 +505,7 @@ progress::-moz-progress-bar{background:#278877}
 
 
 </main>
-<footer><span>留一格　/　逐格讲解版 v0.5.5</span><span>进度保存在本机</span></footer>
+<footer><span>留一格　/　逐格讲解版 v0.5.6</span><span>进度保存在本机</span></footer>
 <script id="stock" type="application/json">[
 {"type":"classic","level":0,"givens":"032160008584200609017000200001900086806070900729604003060003804200009061098506307","solution":"932165478584237619617498235341952786856371942729684153165723894273849561498516327"},
 {"type":"classic","level":0,"givens":"410359000802004900900200040071930084598400000600010792025600819064100200180070036","solution":"417359628832764951956281347271936584598427163643815792725643819364198275189572436"},
@@ -1163,7 +1173,7 @@ for(const type in typeNames){
 const firstCustom=catalog.length;
 let active,model,cages,moves,answer,units,peers,houses,related,cageId;
 let mode=0,sel=[27],pencil=false,multi=false,auto=false,lock=false,pin=0;
-let panel=null,playback=null,trace=0,combosOpen=false;
+let panel=null,playback=null,trace=0,combosOpen=false,openSumId=null;
 const givenSet=new Set();
 const topLeft=baseUnits[18],fifth=baseUnits[4];
 const fill=()=>Array(81).fill(0);
@@ -1180,7 +1190,7 @@ function setPuzzle(m){
  moves=givensFor(active,m);
  givenSet.clear();for(const [i] of moves)givenSet.add(i);
  sel=[active.practice?27:indices.find(i=>!givenSet.has(i))??0];
- panel=playback=null;trace=pin=0;multi=pencil=auto=combosOpen=lock=false;
+ panel=playback=openSumId=null;trace=pin=0;multi=pencil=auto=combosOpen=lock=false;
 }
 function newGame(m){
  const s={v:fill(),notes:fill(),excluded:fill(),marks:fill(),cross:{},sumNotes:[],stamp:fill(),cuts:fill(),noteCuts:fill(),step:initialCount(m)};
@@ -1256,6 +1266,7 @@ function validSumNotes(notes){
    if(!Number.isSafeInteger(id)||id<0||ids.has(id)||!Array.isArray(cells)||cells.length<2||cells.length>81)return false;
    if(cells.some((i,j)=>!Number.isInteger(i)||i<0||i>=81||j>0&&cells[j-1]>=i))return false;
    if(!Number.isInteger(total)||total<cells.length||total>maxNoteSum(cells.length)||groups.has(cells.join()))return false;
+   if(note.cross!==undefined&&(!Array.isArray(note.cross)||note.cross.some(key=>typeof key!=='string'||!/^[0-9]{2,81}-[1-9]{1,81}$/.test(key))))return false;
    ids.add(id);groups.add(cells.join());
  }
  return true;
@@ -1264,9 +1275,9 @@ function validSumNotes(notes){
 function packHistory(g){
  // 只存原笔记、主动删除和手动划线。自动划线和暂时隐藏的数字在读取时重新计算。
  const frames=[...g.past,g.current,...g.future.slice().reverse()].map(s=>{
-   if(!s.held)return s;
-   const {held,...frame}=s;
-   frame.notes=s.notes.map((mask,i)=>mask|held[i]);
+   if(!s.held&&!s.sumHeld)return s;
+   const {held,sumHeld,...frame}=s;
+   frame.notes=s.notes.map((mask,i)=>mask|held?.[i]|sumHeld?.[i]);
    return frame;
  });
  const data=[frames[0]];
@@ -1370,7 +1381,13 @@ function restore(){
 
 function commit(change){
  const g=game(),s=copy(g.current);
+ // 先还原和数划线暂藏的笔记。笼和与和数的划线分别计算，交叠时只显示两者都允许的数。
+ if(s.sumHeld){
+   for(const i of indices)s.notes[i]|=s.sumHeld[i];
+   delete s.sumHeld;
+ }
  if(!change(s,s.step+1))return false;
+ syncSumNotes(s,model);
  s.step++;g.past.push(g.current);g.current=s;g.future=[];
  afterEdit();return true;
 }
@@ -1460,17 +1477,18 @@ function changeCageValues(s,k){
  if(s.held)for(const i of cages[k].slice(1))s.held[i]=0;
  syncComboNotes(s,k);
 }
-function restoreComboNotes(g,layout){
+function restoreComboNotes(g,layout,rules=model){
  for(const s of [...g.past,g.current,...g.future]){
-   delete s.held;
-   if(!layout?.length)continue;
+   delete s.held;delete s.sumHeld;
+   if(!layout?.length){syncSumNotes(s,rules);continue}
    const touched=new Set(Object.keys(s.cross).map(key=>Number(key.split('-')[0])));
    if(s.noteCuts?.some(Boolean))layout.forEach((g,k)=>{
      if(g.slice(1).some(i=>s.noteCuts[i]))touched.add(k);
    });
    for(const k of touched)if(layout[k])syncComboNotes(s,k,layout);
+   syncSumNotes(s,rules);
  }
- if(g.branch)restoreComboNotes(g.branch,layout);
+ if(g.branch)restoreComboNotes(g.branch,layout,rules);
  return g;
 }
 function toggleCombination(k,entry,fromNotes=0){
@@ -1523,7 +1541,7 @@ function fillCageNotes(all=false){
    const removed=crossedDigits(s,k,cages,info,0);
    for(const i of empty){
      const mask=masks[i]&~removed;
-     if(s.noteCuts[i]||s.notes[i]!==mask||(s.held?.[i]||0)!==removed)updates.push([i,mask,removed]);
+     if(s.noteCuts[i]||(s.notes[i]|s.sumHeld?.[i])!==mask||(s.held?.[i]||0)!==removed)updates.push([i,mask,removed]);
    }
  }
  if(!open){notice('所选笼已经填满。');return}
@@ -1547,6 +1565,7 @@ function isFinished(s){return s.v.every((d,i)=>d===answer[i])}
 // 拖选和逐个点选共用一套笔记规则。只统计实际可以切换这个数字的空格。
 function noteTargets(s,blanks,opts){
  const banned=new Map();
+ const groups=!auto&&s.sumNotes?.length?groupBans(s,model):null;
  return blanks.map(i=>{
    let mask=ALL;
    if(auto){
@@ -1557,6 +1576,7 @@ function noteTargets(s,blanks,opts){
      if(!banned.has(k))banned.set(k,crossedDigits(s,k));
      mask&=~banned.get(k)|s.noteCuts[i];
    }
+   if(groups)mask&=~groups[i]|s.noteCuts[i];
    return {i,mask};
  });
 }
@@ -1578,7 +1598,7 @@ function enter(d){
      if(d===answer[i])f.cuts[i]=remove?step:0;
     }else{
       f.notes[i]=remove?f.notes[i]&~bit:f.notes[i]|bit;
-      if(cages.length)f.noteCuts[i]=remove?f.noteCuts[i]|bit:f.noteCuts[i]&~bit;
+      if(!remove||cages.length||f.sumNotes?.some(n=>n.cells.includes(i)))f.noteCuts[i]=remove?f.noteCuts[i]|bit:f.noteCuts[i]&~bit;
     }
    }
    if(!auto&&cages.length)for(const k of new Set(valid.map(i=>cageId[i])))syncComboNotes(f,k);
@@ -1606,9 +1626,9 @@ function erase(){
   for(const i of sel){
    if(!given(i)&&(s.v[i]||s.notes[i]||s.held?.[i]||s.excluded[i])){
     if(s.v[i]&&cages.length)touched.add(cageId[i]);
-    else if(cages.length&&s.notes[i]){
-      s.noteCuts[i]|=s.notes[i];
-      erased.add(cageId[i]);
+    else if(s.notes[i]&&(cages.length||s.sumNotes?.some(n=>n.cells.includes(i)))){
+      s.noteCuts[i]|=state().notes[i];
+      if(cages.length)erased.add(cageId[i]);
     }
     if(s.held)s.held[i]=0;
     s.v[i]=s.notes[i]=s.excluded[i]=s.cuts[i]=s.stamp[i]=0;
@@ -1653,7 +1673,130 @@ function toggleLock(n=0){
  if(lock){multi=false;sel=[focus()]}
  render();
 }
-function notice(text){$('status').classList.remove('hasSums');$('status').textContent=text}
+function notice(text){$('status').textContent=text}
+// 按非递减顺序列出数字组合，再逐格试排。相同数字可以落在彼此不冲突的格子。
+// 只读取这一组里的已填数，不用组外的已填数或原题答案缩减手写笔记。
+const groupCaches=new WeakMap();
+function sumOptions(rules,s,note){
+ const {cells,total}=note,layout=cells.map(i=>s.v[i]).join('');
+ const empty=cells.filter(i=>!s.v[i]),fixed=cells.filter(i=>s.v[i]),size=empty.length;
+ const rest=total-fixed.reduce((t,i)=>t+s.v[i],0);
+ const cacheKey=[cells.join(),total,layout,empty.map(i=>s.noteCuts[i]).join(),(note.cross||[]).join()].join('|');
+ if(!groupCaches.has(rules))groupCaches.set(rules,new Map());
+ const cache=groupCaches.get(rules);
+ if(cache.has(cacheKey))return cache.get(cacheKey);
+ const conflict=(i,j)=>rules.related[i].includes(j);
+ const clashes=fixed.some(i=>fixed.some(j=>i!==j&&s.v[i]===s.v[j]&&conflict(i,j)));
+ const neighbors=empty.map(i=>empty.map((j,k)=>conflict(i,j)?k:-1).filter(k=>k>=0));
+ const options=empty.map(i=>fixed.reduce((m,j)=>conflict(i,j)?m&~(1<<s.v[j]):m,ALL));
+ const written=options.map((m,k)=>m&~s.noteCuts[empty[k]]);
+ const manual=new Set(note.cross||[]);
+ const rows=[],base=Array(size).fill(0),live=base.slice(),uncrossed=base.slice();
+ const info={empty,rest,rows,base,live,uncrossed,clashes,limited:false};
+ // 同一重数和可用位置的组合，试排结果只差数字名字。例如 336 与 447。
+ const shapes=new Map();
+ // 大组的排列数增长很快。按求解工作量和列表大小设上限，避免阻塞手机。
+ const limit=Symbol(),maxWork=350000,maxEntries=4000;
+ let work=0;
+ function placements(entry,choices){
+   const counts=Array(10).fill(0);
+   for(const d of entry)counts[d]++;
+   const ds=digits.filter(d=>counts[d]);
+   const signature=d=>counts[d]+':'+choices.map(m=>m>>d&1).join('');
+   const key=ds.map(signature).join('|');
+   if(!shapes.has(key)){
+     const supported=Array(size).fill(0),assigned=Array(size).fill(0);
+     const order=empty.map((_,k)=>k).sort((a,b)=>neighbors[b].length-neighbors[a].length);
+     const possible=choices.map(mask=>ds.filter(d=>mask&1<<d));
+     const seen=new Map();
+     function place(pos){
+       if(pos===size)return true;
+       work+=Math.max(1,Math.ceil((size-pos)/9));
+       if(work>maxWork)throw limit;
+       // 后续格只关心各数剩余次数和已经被相邻格占用的数。
+       const blocked=order.slice(pos).map(k=>neighbors[k].reduce((m,j)=>m|(counts[assigned[j]]?1<<assigned[j]:0),0));
+       const stateKey=counts.join('')+'|'+blocked.join(',');
+       if(seen.has(stateKey))return seen.get(stateKey);
+       const slot=order[pos];
+       let found=false;
+       for(const d of possible[slot]){
+         if(!counts[d]||(blocked[0]&1<<d))continue;
+         counts[d]--;assigned[slot]=d;
+         if(place(pos+1)){
+           supported[slot]|=1<<ds.indexOf(d);
+           found=true;
+         }
+         assigned[slot]=0;counts[d]++;
+       }
+       seen.set(stateKey,found);
+       return found;
+     }
+     shapes.set(key,place(0)?supported:null);
+   }
+   const matched=shapes.get(key);
+   return matched&&matched.map(mask=>ds.reduce((out,d,k)=>mask&1<<k?out|1<<d:out,0));
+ }
+ function collect(entry){
+   const masks=placements(entry,options);
+   if(!masks)return;
+   const key=layout+'-'+entry,skipped=manual.has(key);
+   const remaining=masks.some((m,k)=>m&~written[k])?placements(entry,written):masks;
+   rows.push({entry,key,masks,skipped,cut:!remaining});
+   for(let k=0;k<size;k++){
+     base[k]|=masks[k];
+     if(skipped)continue;
+     uncrossed[k]|=masks[k];
+     if(remaining)live[k]|=masks[k];
+   }
+ }
+ const caps=digits.map(d=>{
+   const allowed=empty.filter((_,k)=>options[k]&1<<d);
+   return Math.min(...[row,col,box].map(f=>new Set(allowed.map(f)).size));
+ });
+ function list(low,n,left,entry){
+   if(++work>maxWork)throw limit;
+   if(!n){
+     if(!left)collect(entry);
+     if(rows.length>maxEntries)throw limit;
+     return;
+   }
+   const last=Math.min(9,Math.floor(left/n));
+   for(let d=Math.max(low,left-9*(n-1));d<=last;d++){
+     if(!caps[d-1])continue;
+     caps[d-1]--;
+     list(d,n-1,left-d,entry+d);
+     caps[d-1]++;
+   }
+ }
+ if(!clashes&&size){
+   try{list(1,size,rest,'')}
+   catch(err){
+     if(err!==limit)throw err;
+     // 不用不完整的结果覆盖笔记。
+     info.limited=true;rows.length=0;base.fill(0);live.fill(0);uncrossed.fill(0);
+   }
+ }
+ if(cache.size>=32)cache.delete(cache.keys().next().value);
+ cache.set(cacheKey,info);
+ return info;
+}
+function groupBans(s,rules){
+ const bans=fill();
+ for(const note of s.sumNotes||[]){
+   if(!note.cross?.length&&!note.cells.some(i=>s.noteCuts[i]))continue;
+   const {empty,base,live}=sumOptions(rules,s,note);
+   empty.forEach((i,k)=>bans[i]|=base[k]&~live[k]);
+ }
+ return bans;
+}
+function syncSumNotes(s,rules){
+ if(!s.sumNotes?.length)return;
+ const bans=groupBans(s,rules);
+ for(const i of indices)if(s.notes[i]&bans[i]){
+   (s.sumHeld??=fill())[i]=s.notes[i]&bans[i];
+   s.notes[i]&=~bans[i];
+ }
+}
 const sumPalette=[['#703897','#f0e2fb'],['#a54a22','#ffead6'],['#275a97','#dceafa'],['#8e355e','#fce0ed'],['#11645f','#d2f3ea']];
 const sumColors=note=>sumPalette[note.id%sumPalette.length];
 function sumTag(id){
@@ -1665,29 +1808,119 @@ function selectedSums(){
  return (state().sumNotes||[]).filter(n=>sel.length===1?n.cells.includes(focus()):
     n.cells.length===sel.length&&n.cells.every(i=>sel.includes(i)));
 }
+function refreshGroupCages(s,empty){
+ if(cages.length)for(const k of new Set(empty.map(i=>cageId[i])))syncComboNotes(s,k);
+}
+function toggleGroupCombo(note,info,row){
+ auto=false;panel=null;
+ commit(s=>{
+   const n=s.sumNotes.find(g=>g.id===note.id);
+   if(row.skipped)n.cross=n.cross.filter(key=>key!==row.key);
+   else if(row.cut){
+     info.empty.forEach((i,k)=>{
+       s.notes[i]|=s.noteCuts[i]&row.masks[k];
+       s.noteCuts[i]&=~row.masks[k];
+     });
+     refreshGroupCages(s,info.empty);
+   }else (n.cross??=[]).push(row.key);
+   return true;
+ });
+}
+function groupMessage(info){
+ if(info.limited)return '这组的排法太多，暂时无法列全。请缩小选区，现有笔记已保留。';
+ if(info.clashes)return '这组有不能重复的已填数，请检查这几个格子。';
+ if(!info.empty.length)return info.rest?'已填数字与记下的总和不符。':'这组已填满，合计正确。';
+ if(!info.rows.length)return '没有符合这组总和的组合，请检查记和与组内已填数。';
+ return '';
+}
+function fillGroupNotes(note){
+ const info=sumOptions(model,state(),note),{empty,base,uncrossed}=info;
+ if(groupMessage(info)||!uncrossed.some(Boolean)){
+   openSumId=note.id;render();
+   notice('没有可填的组合，原笔记已保留。');return;
+ }
+ // 和填笼笔记一样，重填会重置组内手删记录，保留已划线组合和其他组的限制。
+ auto=false;panel=null;
+ const changed=commit(s=>{
+   let edited=false;
+   empty.forEach((i,k)=>{
+     if(s.noteCuts[i]||(s.notes[i]|s.held?.[i])!==base[k])edited=true;
+     s.notes[i]=base[k];s.noteCuts[i]=0;
+     if(s.held)s.held[i]=0;
+   });
+   refreshGroupCages(s,empty);
+   return edited;
+ });
+ if(!changed)render();
+ notice(sumTag(note.id)+' 组 · '+(changed?'已更新 '+empty.length+' 格手写笔记。':'手写笔记已是最新。'));
+}
+function showGroupCombos(note,container){
+ const info=sumOptions(model,state(),note),{empty,rest,rows}=info;
+ const message=groupMessage(info);
+ if(message){container.textContent=message;return}
+ const count=rows.filter(r=>!r.skipped&&!r.cut).length;
+ const rule=empty.length===2?(related[empty[0]].includes(empty[1])?'两格不可重复':'两格可重复'):empty.length>2?'逐对判断能否重复':'只剩一格';
+ container.textContent=(empty.length<note.cells.length?'余和 '+rest+' · ':'')+rule+' · 剩 '+count+' / '+rows.length+' 组';
+ const hint=document.createElement('div');
+ hint.className='sumHint';
+ hint.textContent=rows.some(r=>r.cut&&!r.skipped)?'虚线表示手删后放不下，点按可恢复。':'点组合可划掉或恢复，同步本组手写笔记。';
+ const list=document.createElement('div');list.className='combolist';
+ for(const r of rows){
+   const btn=document.createElement('button');
+   btn.textContent=r.entry.split('').join(' + ');
+   btn.setAttribute('aria-pressed',r.skipped||r.cut);
+   if(!r.skipped&&r.cut)btn.dataset.notes='true';
+   btn.onclick=()=>toggleGroupCombo(note,info,r);
+   list.append(btn);
+ }
+ container.append(list,hint);
+}
 function sumControls(){
  const matches=selectedSums(),btn=$('sumNote');
+ const dock=$('sumRows'),previous=dock.querySelector('.combolist');
+ const scroll=previous?.scrollTop||0;
+ dock.replaceChildren();dock.hidden=!matches.length;
+ if(!matches.some(n=>n.id===openSumId))openSumId=null;
  btn.classList.toggle('ready',!!matches.length||sel.length>1);
  btn.title=matches.length?'修改或删除和数笔记（S）':'选中两格或更多格，记下总和（S）';
  if(!matches.length)return;
- const status=$('status');
  if(!game().branch&&!isFinished(state()))notice('');
- status.classList.add('hasSums');
  for(const note of matches){
    const [ink,fill]=sumColors(note),link=document.createElement('button');
+   const bar=document.createElement('div'),add=document.createElement('button'),toggle=document.createElement('button');
+   bar.className='sumBar';bar.style.color=ink;bar.style.background=fill;
    const group=sumTag(note.id)+' 组 · 和 '+note.total;
    const cells=note.cells.map(coord).join(' + ');
-   link.textContent=group+' · '+(matches.length===1&&note.cells.length<=3?cells:note.cells.length+' 格');
+   link.textContent=group;
    link.title='编辑 '+group+'（'+cells+'）';
    link.setAttribute('aria-label',link.title);link.className='sumLink';
    link.style.backgroundColor=fill;link.style.color=ink;
    link.append($('pencil').querySelector('svg').cloneNode(true));
-   link.onclick=()=>editSum(note);status.append(link);
+   link.onclick=()=>editSum(note);
+   add.className='groupFill';add.textContent='填组笔记';add.title='按'+group+'的组合填手写笔记，只看组内';
+   add.disabled=note.cells.every(i=>state().v[i]);add.onclick=()=>fillGroupNotes(note);
+   const open=openSumId===note.id;
+   toggle.className='groupToggle';toggle.textContent='组合 '+(open?'⌃':'⌄');
+   toggle.title=group+' 的数字组合';toggle.setAttribute('aria-expanded',open);
+   toggle.onclick=()=>{openSumId=open?null:note.id;combosOpen=false;render()};
+   bar.setAttribute('role','group');bar.setAttribute('aria-label',group);
+   bar.append(link,add,toggle);dock.append(bar);
+   if(open){
+     const inner=document.createElement('div');inner.className='groupCombos';
+     showGroupCombos(note,inner);dock.append(inner);
+     const list=inner.querySelector('.combolist');
+     if(list){
+       list.dataset.group=String(note.id);
+       if(previous?.dataset.group===list.dataset.group)list.scrollTop=scroll;
+     }
+   }
  }
 }
 let sumDraft=null;
-function editSum(note=selectedSums()[0]){
+function editSum(note){
  if(trace)return;
+ const matches=selectedSums();
+ note??=matches.find(n=>n.id===openSumId)||matches[0];
  if(!note&&sel.length<2){
    lock=false;pin=0;multi=true;render();
    notice('再点要一起求和的格子，然后点「记和」。');
@@ -1703,7 +1936,7 @@ function editSum(note=selectedSums()[0]){
  $('sumMembers').textContent=cells.length+' 格 · '+cells.map(coord).join(' + ');
  $('deleteSum').hidden=!note;
  $('sumInfo').classList.remove('error');
- $('sumInfo').textContent='总和会标在每格右上角，只作笔记。';
+ $('sumInfo').textContent='保存后可查看组合，或给这组空格填笔记。';
  const input=$('sumValue');
  input.placeholder=cells.length+' – '+maxNoteSum(cells.length);input.value=total??'';
  $('sumDialog').showModal();input.focus();input.select();
@@ -1726,7 +1959,7 @@ function changeSum(remove){
  });
 }
 function openHelp(data){
- panel=data;combosOpen=false;render();
+ panel=data;combosOpen=false;openSumId=null;render();
  if(window.innerWidth<=765)$('coach').scrollIntoView({block:'nearest'});
 }
 function explain(v){
@@ -1875,7 +2108,9 @@ function board(opts){
  const point=lock?pin:sel.length===1?b[current]:0,glow=$('glow').checked,same=$('same').checked;
  const [,selectionFill,selectionStroke]=highlights[$('selectionColor').selectedIndex];
  const inCage=cages.length?cages[cageId[current]].slice(1):[];
- const activeSums=trace?[]:selectedSums();
+ const matches=trace?[]:selectedSums();
+ const openGroup=matches.find(n=>n.id===openSumId);
+ const activeSums=openGroup?[openGroup]:matches;
  const sumsAt=indices.map(()=>[]);
  if(!trace)for(const note of s.sumNotes||[])for(const cell of note.cells)sumsAt[cell].push(note);
  const tones=[],notes=[];
@@ -2071,7 +2306,7 @@ function cageTools(opts){
 function tools(opts){
  const g=game(),s=state();
  $('undo').disabled=!g.past.length;$('redo').disabled=!g.future.length;
- $('erase').disabled=!sel.some(i=>s.marks[i]||!given(i)&&(s.notes[i]||s.held?.[i]||s.excluded[i]||s.v[i]));
+ $('erase').disabled=!sel.some(i=>s.marks[i]||!given(i)&&(s.notes[i]||s.held?.[i]||s.sumHeld?.[i]||s.excluded[i]||s.v[i]));
  for(const [id,on] of Object.entries({pencil,multi,auto,lock}))$(id).setAttribute('aria-pressed',on);
  for(const b of $('swatches').querySelectorAll('[data-mark]')){
    const color=Number(b.dataset.mark);
@@ -2291,7 +2526,7 @@ for(const i of [1,2,3,4,0,5,6,7,8]){
  else $('moreColors').before(btn);
 }
 $('modes').onchange=e=>{selectEntry(e.target.selectedIndex);e.target.blur()};
-$('combinations').onclick=()=>{combosOpen=!combosOpen;render()};
+$('combinations').onclick=()=>{combosOpen=!combosOpen;openSumId=null;render()};
 $('cageNotes').onclick=()=>fillCageNotes();
 $('allCageNotes').onclick=()=>fillCageNotes(true);
 $('pencil').onclick=()=>{pencil=!pencil;render()};
@@ -2354,7 +2589,7 @@ document.addEventListener('keydown',e=>{
  else if(key==='h')ask('hint');
  else if(key==='g')ask('cellHelp');
  else if(key==='escape'){
-   panel=null;multi=lock=combosOpen=pencil=false;pin=0;sel=[focus()];render();
+   panel=null;openSumId=null;multi=lock=combosOpen=pencil=false;pin=0;sel=[focus()];render();
  }else if(['arrowup','arrowdown','arrowleft','arrowright'].includes(key)){
   const i=focus();
   const next=i+({arrowup:row(i)?-9:0,arrowdown:row(i)<8?9:0,arrowleft:col(i)?-1:0,arrowright:col(i)<8?1:0})[key];
@@ -2560,7 +2795,7 @@ function validateHistory(h,n,p){
  }
  const g=unpackHistory(h);
  if(!validGame(g,n,givensFor(p,n)))invalid();
- return restoreComboNotes(g,p.cages);
+ return restoreComboNotes(g,p.cages,modelFor(p.type,p.cages||[]));
 }
 function prepareSave(bundle){
  if(bundle?.format!=='liuyige-save'||bundle.version!==1)throw Error('请选择「导出本局存档」生成的文件。普通题面请从题库导入。');
