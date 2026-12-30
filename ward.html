@@ -1,0 +1,1077 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#100d10">
+<link rel="icon" href="./icon-192.png"><link rel="apple-touch-icon" href="./icon-192.png"><link rel="manifest" href="./app.webmanifest">
+<title>血色病院 · 留一格数独</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#f2e3d6;--teal:#ff968c;--dim:#c4ada7;--line:#473034;--mint:#6f3136;--paper:#201b1e;--serif:"STZhongsong","Songti SC","SimSun",serif}
+body{margin:0;background:#0f0d10;color:var(--ink);font:15px/1.55 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-tap-highlight-color:transparent}
+button,a,input{font:inherit;color:inherit;touch-action:manipulation}
+button,a{border:none;border-radius:10px;padding:0;background:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;text-decoration:none}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible,a:focus-visible{outline:3px solid #dfa33b;outline-offset:1px}
+svg.ico{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+[hidden]{display:none!important}
+main{width:min(1136px,96%);margin:auto;padding-bottom:max(16px,env(safe-area-inset-bottom))}
+header,.row,.brand,.controls,.track,.status,.tools,.route,.actions,.heading{display:flex;align-items:center}
+header,.row,.heading,.status,.tools{justify-content:space-between}
+header{height:78px;gap:12px}
+.brand{gap:14px}
+.brand a{color:var(--dim);font-size:15px;padding-right:14px;border-right:1px solid #6b423b;border-radius:0;min-height:22px}
+h1,h2,p{margin:0}
+h1{font:900 25px/1.25 var(--serif);letter-spacing:3px}
+header button{font-size:14px;padding:0 12px;background:var(--paper);border:1px solid var(--line)}
+#clock{font-variant-numeric:tabular-nums;border:none;background:none;color:var(--teal);margin-right:4px}
+#clock svg{width:16px}
+.game{display:grid;grid-template-columns:minmax(0,1fr) 366px;gap:20px}
+.atlas{display:flex;flex-direction:column;min-width:0;border-radius:12px;overflow:hidden;box-shadow:0 6px 22px #0008;background:#1a1114;color:#f7f2dc}
+#view{position:relative;flex:auto;height:clamp(510px,calc(100svh - 178px),710px);min-height:0;overflow:hidden;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;background:radial-gradient(ellipse at 46% 32%,#48171c,#210f16 70%,#100c10)}
+#view:active{cursor:grabbing}
+#view:focus-visible{outline:3px solid #f3bd6e;outline-offset:-4px}
+#map{width:100%;height:100%;display:block;overflow:hidden;touch-action:none}
+#map [data-p]{cursor:pointer}
+#map text{pointer-events:none}
+#map .star{animation:gleam 2.5s ease-in-out infinite}
+@keyframes gleam{50%{opacity:.45}}
+@media(prefers-reduced-motion:reduce){#map .star{animation:none}}
+.tools{background:#1b1419;padding:7px 14px;border-top:1px solid #67353a;gap:2px;font-size:14px}
+.tools button{padding:0 10px;min-width:38px;min-height:36px}
+.tools span{color:#e2ccc2;width:52px;text-align:center;font:14px "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+.tools .ico{width:17px}
+.tools button:active{background:#603434}
+#locate{color:#ff9380}
+aside{display:flex;flex-direction:column;gap:13px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px}
+.status{color:var(--dim);font-size:13px}
+.status b{font-size:14px;display:flex;gap:6px;align-items:center;color:#ff9281}
+.status .ico{color:#d7464d}
+.track{gap:5px;margin:12px 0 16px}
+.track i{flex:1;height:5px;border-radius:4px;background:#493439}
+.track .lit{background:#dc3d47}
+.route{gap:6px}
+.route button{font-size:14px;flex:1;background:#382a2e;color:var(--dim);gap:5px}
+.route button[aria-pressed=true],.actions button[aria-pressed=true],.primary{background:#a32232;color:#fff}
+.route .ico{width:17px}
+.route .lock{width:13px}
+.info{margin-top:16px}
+.heading{gap:6px}
+h2{font-size:18px;letter-spacing:.5px}
+#rules{color:var(--teal);font-size:13px;min-height:26px}
+#rules .ico{width:14px}
+#mission{font-size:14px;color:var(--dim);margin-top:7px;min-height:45px;line-height:1.65}
+#message{font-size:14px;padding:10px 12px;background:#412022;color:#ffdfbb;border-radius:10px;margin-top:10px;line-height:1.6}
+#message button{min-height:30px;margin-left:8px;padding:0 10px;background:#b13338;color:white;font-size:13px}
+.keys{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px}
+#digits,.actions,.coach{display:grid;gap:8px}
+#digits{grid-template-columns:repeat(3,1fr);flex:1}
+#digits button{min-height:52px;border:1px solid #4f373c;background:#2b2429;font:600 28px/1 "Segoe UI",sans-serif;color:var(--teal);border-radius:12px}
+#digits button.active{background:#7e292e;border-color:#ff6464}
+#digits.pencil button{font-size:20px;text-decoration:underline}
+.actions{grid-template-columns:repeat(4,1fr);gap:4px}
+.actions button,.coach button{background:#3a282e;color:var(--teal);font-size:14px;min-height:44px}
+.actions button{flex-direction:column;gap:4px;min-height:60px;font-size:13px}
+.coach{grid-template-columns:1fr 1.6fr}
+#hint{background:#a82130;color:white}
+.foot{font-size:13px;color:var(--dim);text-align:center}
+#saveWarning{color:#f28376;text-align:center;font-size:13px}
+dialog{width:min(420px,92vw);max-height:90svh;overflow:auto;border:0;border-radius:14px;color:var(--ink);background:var(--paper);padding:22px;box-shadow:0 20px 80px #000d}
+dialog::backdrop{background:#090309cd;backdrop-filter:blur(4px)}
+dialog p{font-size:14px;color:var(--dim);margin:12px 0}
+dialog button{font-size:14px;background:#452f34;padding:0 14px}
+dialog .primary{width:100%;margin-top:14px}
+dialog .row{gap:6px;flex-wrap:wrap;margin-top:18px}
+dialog #reset{color:#f99983}
+@media(hover:hover){button:hover:not(:disabled),#digits button:hover{filter:brightness(.94)}.tools button:hover{background:#235155}}
+@media(max-width:970px){.game{grid-template-columns:minmax(0,1fr) 310px;gap:12px}.card{padding:13px}header{height:64px}#view{height:clamp(465px,70svh,600px)}}
+@media(max-width:760px){
+ main{width:min(97%,540px)}
+ header{height:54px;padding:0 5px}.brand{gap:10px}.brand a{padding-right:8px;font-size:13px;gap:1px}
+ h1{font-size:21px;letter-spacing:1px}
+ header button{padding:0 9px;min-height:36px;font-size:13px}#clock{padding:0 5px}
+ .game{display:flex;flex-direction:column;gap:8px}
+ .atlas{border-radius:15px}
+ #view{height:clamp(260px,min(108vw,calc(100svh - 351px)),530px)}
+ .tools{padding:3px 6px;font-size:13px}.tools button{padding:0 7px;gap:4px}
+ aside{gap:7px}.card{padding:9px 10px;border-radius:14px}
+ .story{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:9px}
+ .status{grid-column:2;grid-row:1;flex-direction:column;justify-content:center;font-size:11px}
+ .status b{font-size:12px;gap:3px}.status .ico{width:14px;height:14px}
+ .track,.foot{display:none}.route{gap:4px;grid-row:1;grid-column:1}.route button{min-height:37px;font-size:13px;gap:3px}
+ .info{margin:6px 0 0;grid-column:1/-1}
+ h2{font-size:15px}.heading button{font-size:12px}
+ #mission{font-size:13px;min-height:0;margin-top:1px;line-height:1.45}
+ #message{margin-top:5px;font-size:13px;padding:7px 9px}
+ .keys{display:grid;grid-template-columns:1fr auto;gap:7px;background:none;border:none;padding:0}
+ #digits{grid-column:1/-1;grid-template-columns:repeat(9,1fr);gap:4px}
+ #digits button{min-height:48px;font-size:23px;background:var(--paper);border-radius:9px}
+ .actions,.coach{gap:4px}.actions button,.coach button{background:#392b30;min-height:48px;gap:1px;font-size:12px;flex-direction:column}
+ .coach{grid-template-columns:48px 76px}.coach .ico,.actions .ico{width:18px;height:18px}
+}
+@media(max-width:370px){.tools button{padding:0 4px}.brand a{font-size:0;padding:0;border:none}.route button .lock{display:none}.route button{font-size:12px}.story{padding:7px}.coach{grid-template-columns:42px 64px}#digits{gap:2px}}
+@media(max-height:520px) and (orientation:landscape) and (min-width:610px){
+ main{width:98%;max-width:none}header{height:42px}.game{display:grid;grid-template-columns:1fr 300px;gap:8px}
+ #view{height:calc(100svh - 92px)}aside{gap:5px}.card{padding:7px}.story{display:grid;grid-template-columns:1fr auto;column-gap:6px}.route{grid-area:1/1}.status{grid-area:1/2;flex-direction:column;font-size:11px}.track,.foot{display:none}
+ .info{grid-column:1/-1;margin-top:3px}h2{font-size:14px}#mission{font-size:12px;min-height:0}
+ .keys{display:grid;grid-template-columns:1fr auto;gap:5px}#digits{grid-column:1/-1;grid-template-columns:repeat(9,1fr);gap:2px}#digits button{min-height:40px;font-size:19px}.actions,.coach{gap:3px}.actions button,.coach button{flex-direction:column;gap:1px;min-height:45px;font-size:12px}.coach{grid-template-columns:40px 65px}
+}
+
+body{background:radial-gradient(ellipse at 40% 0,#30151b 0,transparent 60%),#0e0c10;min-height:100svh}
+h1{color:#f8e7d9;text-shadow:1px 2px #81121a}
+.level{color:#f79482;border:1px solid #a13239;letter-spacing:3px;font:700 12px/1.6 sans-serif;padding:0 5px 0 8px;transform:rotate(-5deg);border-radius:3px}
+.atlas{outline:1px solid #693138}
+#clock{color:#e5c8bd;font:16px monospace}
+#records{margin-right:8px;color:#ffb295}
+#found{font:14px monospace}
+#digits button{color:#fff2df;border-radius:7px}
+.card{background:linear-gradient(150deg,#251d21,#19161a);box-shadow:0 4px 20px #0002}
+#hint{background:linear-gradient(120deg,#b82932,#8d152b)}
+.route button{font-weight:600;font-size:13px;white-space:nowrap;border-radius:6px;padding-inline:3px;gap:3px}
+.route span:empty{display:none}
+.status:before{content:"";height:20px;width:68px;order:1;opacity:.85;background:center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 22'%3E%3Cpath fill='none' stroke='%23f9444b' stroke-width='1.5' d='M0 12h13l3-4 5 9 5-14 4 18 4-9h14l4-3 2 4 4-11 5 18 4-8h13'/%3E%3C/svg%3E")}
+#progress{order:2}
+#mission{min-height:62px}
+#message{max-height:195px;overflow:auto;border-left:2px solid #e55859;border-radius:3px 9px 9px 3px;overscroll-behavior:contain}
+#legend{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:7px}
+#legend button{font-size:12px;min-height:27px;color:#e8cec4;background:#37282b;border:1px solid #4e3537;padding:0 7px;border-radius:6px;gap:4px}
+#legend .hot{background:#602734;border-color:#eb746a;color:white}
+#legend i{display:inline-block;width:12px;height:12px;border-radius:50%;color:white;font:700 12px/12px sans-serif}
+#legend .white{background:#fff;border:1px solid #433}
+#legend .black{background:#130e12;border:1px solid white}
+#legend .run,#legend .pulse{height:5px;background:#c49aeb;border-radius:4px}
+#legend .pulse{background:#ff5858}
+#legend .cage{border-radius:3px;border:1px dashed #f6cca3}
+#legend .arrow{width:18px}
+#legend .arrow:before{content:"○➝"}
+#legend .X:before{content:"X"}
+#map .beacon{animation:gleam 3s infinite}
+#records.ready{background:#9b1b27;color:white}
+#copy .chart{background:#342126;border:1px solid #583035;border-left:3px solid #b43e49;padding:9px 12px;border-radius:5px;margin:9px 0;color:#ecdaca;font-size:14px}
+.chart strong{color:#ffac92;display:block;letter-spacing:1px;margin-bottom:4px}
+#code{display:block;text-align:center;letter-spacing:10px;padding:10px 0 10px 10px;color:#ffd9b4;font:700 26px monospace;border:1px solid #a3323d;background:#171316;border-radius:6px;width:100%}
+#statusText{color:#ffa39a;min-height:20px}
+#caseHelp{width:100%;margin-top:8px;color:#ffd5af}
+#panel .primary{border:1px solid #773037}
+#confirm:not([hidden])+#close{background:none;border:none;color:#cca8a2;min-height:32px;margin-top:5px}
+#storyline{color:#eac3b2}
+@media(prefers-reduced-motion:reduce){#map .beacon{animation:none}}
+@media(max-width:970px){.route button{font-size:12px}.route .lock{width:11px}.status:before{width:44px}}
+@media(max-width:760px){
+ .level{display:none}
+ #menu{font-size:0;gap:0}#records{margin:0 4px 0 0}#found{font-size:12px}#clock{font-size:13px}
+ .story{grid-template-columns:1fr auto}
+ .route button{font-size:13px}
+ #mission{min-height:0}#message{max-height:104px}
+ .info:has(#message:not([hidden])) #mission{display:none}
+ #legend{margin-top:4px;gap:3px}#legend button{min-height:23px;font-size:12px;padding:0 5px}
+ .status:before{display:none}
+ #view{height:clamp(250px,min(108vw,calc(100svh - 381px)),510px)}
+ .keys{background:none}
+ .route .lock{display:none}
+}
+@media(max-width:425px){.brand a{padding-right:3px;font-size:0;gap:0;border:0}.brand{gap:3px}#found{font-size:11px}header button{padding:0 6px;gap:4px}}
+@media(max-width:370px){.route button{font-size:12px}.route{gap:2px}#clock .ico{display:none}.story{column-gap:4px}h1{font-size:18px}}
+@media(max-height:520px) and (orientation:landscape) and (min-width:610px){#view{height:calc(100svh - 92px)}#mission{min-height:0}.route .lock{display:none}.status:before{display:none}#legend button{min-height:21px}}
+</style>
+</head>
+<body>
+<main>
+ <header>
+  <div class="brand"><a id="home" href="./" aria-label="返回留一格" data-icon="back">留一格</a><h1>血色病院</h1><span class="level">困难</span></div>
+  <div class="controls"><button id="clock" aria-label="暂停计时" data-icon="pause"><span id="timer">00:00</span></button><button id="records" data-icon="record">病历 <span id="found">0/4</span></button><button id="menu" aria-label="手册" data-icon="book">手册</button></div>
+ </header>
+ <div class="game">
+  <section class="atlas" aria-label="血色病院地图">
+   <div tabindex="0" role="application" id="view" aria-label="数独地图，拖动平移，滚轮或双指缩放，方向键移动">
+    <svg id="map" xmlns="http://www.w3.org/2000/svg">
+
+     <defs>
+      <radialGradient id="night" cx=".5" cy=".9" r=".7"><stop stop-color="#a52f32"/><stop offset=".48" stop-color="#69212a"/><stop offset="1" stop-color="#1b1018"/></radialGradient>
+      <linearGradient id="moon" x1="0" x2=".42" y1="0" y2="1"><stop stop-color="#ffb581"/><stop offset="1" stop-color="#ea3732"/></linearGradient>
+      <linearGradient id="wall" x2=".12" y2="1"><stop stop-color="#391b22"/><stop offset="1" stop-color="#0e0d13"/></linearGradient>
+      <linearGradient id="bleed" x2="0" y2="1"><stop stop-color="#520811"/><stop offset=".5" stop-color="#a31320"/><stop offset="1" stop-color="#d0252c"/></linearGradient>
+      <pattern id="veil" width="180" height="180" patternUnits="userSpaceOnUse">
+       <rect width="180" height="180" fill="url(#wall)"/>
+       <path d="M0 60H180M0 120H180M60 0V180M120 0V180" stroke="#b68a78" opacity=".14"/>
+       <path d="M0 0h180v180H0Z" fill="none" stroke="#955560" stroke-width="3"/>
+       <path d="M0 0l57 36-2 28 26 18m-26-18-26 14-8 28M163 0l-11 26 15 32-40 2-13 42-19 3m32-45 23 32M180 120l-21 6-17 31-20 4-20 19" fill="none" stroke="#070409" opacity=".45"/>
+      </pattern>
+      <g id="hand" fill="#a31723">
+       <path d="M-30-7Q-37-28-26-33L-8-31Q9-37 19-31L25-14Q34-25 45-24Q53-21 44-13L33-2Q25 4 19 19L10 31 2 30-11 34-25 22Z"/>
+       <path d="M-31-28L-42-58Q-44-66-38-66Q-33-66-31-58L-23-31ZM-21-34L-30-77Q-29-86-24-84Q-19-85-17-76L-12-34ZM-8-36L-12-85Q-11-94-5-93Q2-92 1-81L2-36ZM6-34L12-77Q16-84 20-81Q24-79 21-69L15-32Z"/>
+       <path d="M-14 23L-11 79L-8 23M6 24L10 54L11 23M-25 14L-24 38L-22 15"/><ellipse cx="-11" cy="81" rx="2.5" ry="5"/>
+       <path d="M-24-25l14 16 11 2-9 3 5 16M-14 17l12-4 6-12 16-11M-24-57l7 2M-10-68l11-1M10-53l10 2" stroke="#371221" stroke-width="2" opacity=".65" fill="none"/>
+      </g>
+      <g id="drop"><path d="M0-9C-2-5-7 0-7 4a7 7 0 0 0 14 0C7 0 2-5 0-9Z" fill="#a3071c" stroke="#fff0d6" stroke-width="1.5"/><path d="M-4 3q0 4 3 4" fill="none" stroke="#ff8771" stroke-width="1.6"/></g>
+     </defs>
+     <g id="sky"></g><g id="land"></g><g id="seals"></g><g id="tiles"></g>
+    </svg>
+   </div>
+   <div class="tools">
+    <div class="controls"><button id="all" data-icon="map">全图</button><button id="locate" data-icon="aim">定位</button></div>
+    <div class="controls"><button id="minus" aria-label="缩小" data-icon="minus"></button><span id="zoom"></span><button id="plus" aria-label="放大" data-icon="plus"></button></div>
+   </div>
+  </section>
+  <aside>
+   <section class="card story">
+    <div class="status"><b data-icon="drop" id="lamps"><span></span></b><span id="progress"></span></div>
+    <div class="track" aria-hidden="true" id="bar"></div>
+    <div class="route" aria-label="区域导航" id="route"></div>
+    <div class="info">
+     <div class="heading"><h2 id="title"></h2><button id="rules" data-icon="help">区域规则</button></div>
+     <p id="mission" aria-live="polite"></p>
+     <div id="legend" aria-label="本区规则图例"></div>
+     <div id="message" role="status" hidden></div>
+    </div>
+   </section>
+   <section class="card keys" aria-label="填数工具">
+    <div id="digits"></div>
+    <div class="actions"><button id="note" data-icon="pen" aria-pressed="false">笔记</button><button id="erase" data-icon="erase">擦除</button><button id="undo" data-icon="undo">撤销</button><button id="redo" data-icon="redo">重做</button></div>
+    <div class="coach"><button id="check" data-icon="check">查错</button><button id="hint" data-icon="bulb">我卡住了</button></div>
+   </section>
+   <p class="foot">拖动地图平移 · 滚轮或双指缩放</p>
+   <p id="saveWarning" hidden>浏览器未能保存进度，请在手册中导出存档。</p>
+  </aside>
+ </div>
+ <dialog id="panel" aria-labelledby="panelTitle">
+  <h2 id="panelTitle"></h2><div id="copy"></div>
+  <div id="files" class="row" hidden><button id="export">导出存档</button><button id="load">读取存档</button><button id="reset">重新开始</button></div>
+  <button class="primary" id="confirm" hidden></button>
+  <button class="primary" id="close">继续探索</button>
+ </dialog>
+ <input type="file" id="file" accept="application/json,.json" hidden>
+</main>
+<script>
+'use strict';
+
+const areas=[{"name":"急诊","x":6,"y":0,"solution":"371469852865213947249758631724691583136582479958347126493175268512836794687924315","givens":[2,6,19,22,41,53],"keys":[20,45,54,80],"groups":[["X",3,4],["white",5,6],["white",1,10],["white",7,16],["X",10,19],["X",0,1],["white",16,25],["white",12,13],["black",24,25],["black",18,19],["X",9,18],["white",6,15],["black",3,12],["white",51,52],["white",30,39],["black",40,49],["white",28,37],["X",31,32],["black",32,41],["X",40,41],["white",33,42],["X",36,45],["black",37,38],["X",29,30],["X",29,38],["white",48,49],["white",34,43],["white",68,69],["X",65,66],["X",58,67],["white",67,76],["white",56,65],["X",68,77],["X",70,79],["white",77,78],["black",62,71],["white",66,75],["X",69,78],["X",55,64],["white",71,80],["white",54,63],["white",63,72],["white",73,74]]},
+{"name":"血库","x":0,"y":6,"solution":"527861493368497512491235687854123769673589241219746358146972835982354176735618924","givens":[0,14,20,38,49],"keys":[5,41,80],"groups":[["pulse",35,44,53],["pulse",18,19,20],["pulse",4,5,14],[13,33,42,43],[15,1,2,10],[21,11,12,13],[10,21,22,23],[8,51,52],[8,0,9],["pulse",37,46,47],["pulse",32,41],["pulse",40,31],[13,30,39,48],[16,27,36,45],[12,28,29,38],[10,49,50],["pulse",69,60,61],["pulse",73,64,65],["pulse",77,76,75],[13,70,79,80],[12,66,67,68],[18,57,58,59],[11,54,55,56],[11,62,71],[16,63,72]]},
+{"name":"手术室","x":12,"y":6,"solution":"268973154794615832315284769932158647547326918186497523621739485459862371873541296","givens":[6,8,22,23,26,31,35,40,44,50,52],"keys":[7,48,80],"groups":[["run",23,14,5],["arrow",27,36,37],["run",15,24,25],["arrow",7,16,17],["run",46,47,38],["arrow",22,21,12],["run",40,39,48],["arrow",51,52,53],["run",50,41,32],["arrow",42,43,44],["run",69,68,77],["arrow",59,58,67],["run",65,66,57],["arrow",61,70,71],["run",76,75,74],["arrow",73,64,55]]},
+{"name":"太平间","x":6,"y":12,"solution":"835947621176832459924615873341576298598421736762389514657198342489253167213764985","givens":[28,33,38,42],"keys":[52,79,49],"groups":[["arrow",21,22,23],["run",46,45,36],["pulse",29,38,47],[13,12,13,14],[12,33,42,43],["X",44,53],["white",27,28],["white",34,35],["arrow",65,66,75],["run",60,61,62],["pulse",70,69,78],[12,64,73,74],[17,58,67,68],["black",63,72],["X",76,77],["white",54,55],["X",54,63],["arrow",31,32,41],["run",30,39,48],["pulse",49,40]]}];
+const D=[1,2,3,4,5,6,7,8,9], I=Array.from({length:81},(_,i)=>i);
+const row=i=>Math.floor(i/9), col=i=>i%9, box=i=>3*Math.floor(i/27)+Math.floor(col(i)/3);
+const units=[row,col,box].flatMap(f=>D.map(d=>I.filter(i=>f(i)===d-1)));
+const peers=I.map(i=>[...new Set(units.filter(h=>h.includes(i)).flat())].filter(j=>j!==i));
+
+// 每条规则单独枚举合法排法，再与候选取交集。未标记的边没有额外限制。
+function obey(rule,ds){
+ const [kind]=rule, [a,b]=ds;
+ if(kind==='white')return Math.abs(a-b)===1;
+ if(kind==='black')return a===2*b||b===2*a;
+ if(kind==='X')return a+b===10;
+ if(kind==='arrow')return a===ds.slice(1).reduce((s,x)=>s+x,0);
+ if(kind==='pulse')return ds.every((d,k)=>!k||Math.abs(d-ds[k-1])>=5);
+ if(new Set(ds).size!==ds.length)return false;
+ if(kind==='run')return Math.max(...ds)-Math.min(...ds)===ds.length-1;
+ return typeof kind==='number'&&ds.reduce((s,x)=>s+x,0)===kind;
+}
+function options(v,visible,groups){
+ const raw=I.map(i=>v[i]?[v[i]]:D.filter(d=>!peers[i].some(j=>v[j]===d))), opt=raw.slice(),reasons=I.map(()=>[]);
+ for(const g of groups){
+   const [kind,...cells]=g;
+   if(!cells.every(i=>visible.has(i))||cells.every(i=>v[i]))continue;
+   const ways=[];
+   function extend(a){
+     if(a.length===cells.length){if(obey(g,a))ways.push(a);return}
+     const i=cells[a.length];
+     for(const d of raw[i])if(!a.some((p,k)=>d===p&&peers[i].includes(cells[k])))extend(a.concat(d));
+   }
+   extend([]);
+   cells.forEach((i,k)=>{
+     const old=opt[i];opt[i]=old.filter(d=>ways.some(w=>w[k]===d));
+     if(opt[i].length!==old.length)reasons[i].push({kind,cells,ways,index:k,removed:old.filter(d=>!opt[i].includes(d))});
+   });
+ }
+ return {opt,reasons,raw};
+}
+function moves(v,visible,groups){
+ const {opt,reasons,raw}=options(v,visible,groups);
+ const list=[];
+ for(const i of visible)if(!v[i]&&opt[i].length===1){
+   // 若单条规则足以定数，就只圈出这条规则涉及的格子。
+   const enough=reasons[i].find(g=>g.ways.every(w=>w[g.index]===opt[i][0]));
+   const proof=enough?reasons.slice():reasons;
+   if(enough)proof[i]=[enough];
+   const kind=proof[i].at(-1)?.kind;
+   list.push({i,d:opt[i][0],type:!kind?'single':typeof kind==='number'?'cage':kind,reasons:proof,raw});
+ }
+ for(const [u,unit] of units.entries())for(const d of D){
+   const spots=unit.filter(i=>opt[i].includes(d)),i=spots[0];
+   if(spots.length===1&&!v[i]&&visible.has(i)&&!list.some(p=>p.i===i))list.push({i,d,u,type:'hidden',reasons,raw});
+ }
+ if(list.length)return list;
+ // 当直接的唯一数用尽时，取同一单元中候选完全相同的两格，或宫行列交集。
+ for(const [u,unit] of units.entries()){
+   for(const i of unit)if(!v[i]&&visible.has(i)&&opt[i].length===2){
+     const pair=unit.filter(j=>visible.has(j)&&opt[j].length===2&&opt[j].every(d=>opt[i].includes(d)));
+     if(pair.length!==2||pair[0]!==i)continue;
+     for(const j of unit)if(visible.has(j)&&!pair.includes(j)&&!v[j]&&opt[j].filter(d=>!opt[i].includes(d)).length===1)
+       return [{i:j,d:opt[j].find(d=>!opt[i].includes(d)),type:'pair',pair,u,opt,reasons,raw}];
+   }
+   for(const d of D){
+     const union=unit.filter(i=>opt[i].includes(d));
+     if(union.length<2||union.length>3||!union.every(i=>visible.has(i)))continue;
+     for(const [to,other] of units.entries())if(u!==to&&union.every(i=>other.includes(i))){
+       const j=other.find(i=>visible.has(i)&&!unit.includes(i)&&opt[i].includes(d)&&opt[i].length===2);
+       if(j!==undefined)return [{i:j,d:opt[j].find(x=>x!==d),type:'lock',u,to,union,ban:d,opt,reasons,raw}];
+     }
+   }
+ }
+ return [];
+}
+// 四个交界宫复用地图坐标。数字和笔记都只存一份。
+const cells=new Map(), id=(x,y)=>21*y+x, keys=new Map();
+areas.forEach((a,n)=>{
+ a.ids=I.map(i=>{
+   const x=a.x+col(i),y=a.y+row(i),p=id(x,y);
+   if(!cells.has(p))cells.set(p,{p,x,y,answer:+a.solution[i],given:false,links:[]});
+   const c=cells.get(p);
+   c.links.push({n,i});
+   if(a.givens.includes(i))c.given=true;
+   return p;
+ });
+ a.keys.forEach((i,k)=>keys.set(a.ids[i],[0,4,7,10][n]+k));
+});
+
+// 0、1 打开急诊，2、3 分别通往血库与手术室，6 和 9 同时亮起才打开太平间。
+const triggers=[...keys.keys()],count=[...cells.values()].filter(c=>!c.given).length;
+function unlocked(n,L){return !n||!!(n===3?L[6]&&L[9]:L[n+1])}
+function opened(n,i,L){
+ const b=box(i);
+ if(!n)return b<3||!!L[b<6?0:1];
+ if(n===3){
+   if(b===0||b===2)return !!L[b===0?5:8];
+   return unlocked(n,L)&&(b===4?!!L[11]:b<6||!!L[10]);
+ }
+ if(b===(n===2?0:2))return !!L[1];
+ if(b>=6)return !!L[n===2?8:5];
+ if(b===4||b===(n===2?5:3))return !!L[n===2?7:4];
+ return unlocked(n,L);
+}
+function number(c,state){
+ return c.given?c.answer:state.values[c.p]||0;
+}
+function canSee(c,state){
+ const {n,i}=c.links[0];return !!opened(n,i,state.lights);
+}
+function candidates(state,n){
+ if(!unlocked(n,state.lights))return [];
+ const a=areas[n],visible=new Set();
+ const v=a.ids.map((p,i)=>{
+   const c=cells.get(p);
+   if(!canSee(c,state))return 0;
+   visible.add(i);return number(c,state);
+ });
+ return moves(v,visible,a.groups).map(m=>({...m,n,p:a.ids[m.i],v,visible}));
+}
+function nextMove(state,zone){
+ for(const n of [...new Set([zone,0,1,2,3])]){
+   const list=candidates(state,n);
+   if(list.length)return list.find(m=>keys.has(m.p)&&!state.lights[keys.get(m.p)])||list[0];
+ }
+}
+function fresh(){
+ return {escaped:false,values:{},notes:{},lights:[],history:[],future:[],elapsed:0,zone:0,sel:triggers[0]};
+}
+function light(state,p){
+ if(keys.has(p)&&state.values[p]===cells.get(p).answer)state.lights[keys.get(p)]=true;
+}
+function won(state){return [...cells.values()].every(c=>number(c,state)===c.answer)}
+
+
+
+const $=id=>document.getElementById(id);
+const paths={
+ back:'M15 5l-7 7 7 7',pause:'M8 5v14M16 5v14',book:'M12 6q-4-3-10-1v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',
+ drop:'M12 2C8 8 4 12 4 15a8 8 0 1 0 16 0c0-3-4-7-8-13ZM8 15q0 3 3 4',
+ record:'M4 4h5v3h6V4h5v18H4ZM9 4V2h6v2M8 14h2l2-4 2 8 2-4h1',
+ lock:'M5 11h14v10H5ZM8 11V7a4 4 0 0 1 8 0v4M12 15v2',
+ check:'M4 5h16v16H4ZM7 13l3 3 7-7',
+ bulb:'M9 17c0-4-4-4-4-8a7 7 0 0 1 14 0c0 4-4 4-4 8ZM10 21h4M12 17v-6',
+ pen:'M4 15 16 3l5 5-12 12-6 1ZM13 6l5 5',erase:'m3 14 11-11 7 7-11 11H8ZM8 9l7 7M9 21h12',
+ undo:'M9 5 3 11l6 6M3 11h10c5 0 8 2 8 8',redo:'m15 5 6 6-6 6m6-6H11c-5 0-8 2-8 8',
+ map:'M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17M15 5v17',
+ aim:'M12 1v4m0 14v4M1 12h4m14 0h4M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M10 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
+ minus:'M5 12h14',plus:'M5 12h14M12 5v14',
+ lantern:'M5 7l7-5 7 5v9l-7 4-7-4ZM5 7h14M5 16h14M12 20v2M10 10v3m4-3v3',
+ help:'M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0M9 9a3 3 0 1 1 4 3q-1 .4-1 2m0 3v.2'
+};
+const icon=name=>'<svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="'+paths[name]+'"/></svg>';
+document.querySelectorAll('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon)));
+if(location.protocol==='file:')$('home').href='./index.html';
+const saveKey='liuyige.ward.1',view=$('view'),map=$('map'),panel=$('panel');
+let s=fresh(),pencil=false,hint=null,stage=0,focus=[],target=-1;
+
+const zoneOpen=n=>unlocked(n,s.lights);
+const titles={white:'白点',black:'黑点',X:'X 标记',cage:'血袋笼',pulse:'红色脉搏线',run:'紫色缝合线',arrow:'箭头'};
+const rules={
+ white:'白点两侧相差 1，例如 4 和 5。',
+ black:'黑点一侧是另一侧的 2 倍，例如 3 和 6。',
+ X:'X 两侧相加为 10，例如 3 和 7。',
+ cage:'虚线框内数字互不重复，合计等于左上角的数。',
+ pulse:'红线上每一对相邻数字至少相差 5，例如 1、8、2。非相邻格遵守原有的行列宫限制。',
+ run:'紫线上的数字组成一组连续整数，顺序任意，不重复。例如 6、4、5。',
+ arrow:'圆圈内的数等于箭身所有格的数之和，包含箭头所在格。例如 7 ＝ 2 ＋ 5。'
+};
+const baseRule='每个 9×9 区的行、列、宫分别填入 1–9，不重复。青灰色交界宫属两区。只有标出的线、笼和点生效，未标记处没有附加限制。';
+const kindOf=g=>typeof g[0]==='number'?'cage':g[0];
+const regionKinds=[['white','black','X'],['cage','pulse'],['run','arrow'],Object.keys(titles)];
+const lit=k=>!!s.lights[k];
+const cellName=i=>'第 '+(row(i)+1)+' 行第 '+(col(i)+1)+' 列';
+const coord=i=>'R'+(row(i)+1)+'C'+(col(i)+1);
+const visible=c=>canSee(c,s);
+const value=c=>number(c,s);
+const center=p=>{const c=cells.get(p);return [c.x*60+30,c.y*60+30]};
+const label=(x,y,text,size,color,style='')=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="'+color+'" font-size="'+size+'" '+style+'>'+text+'</text>';
+const rect=(x,y,w,h,color,ex='')=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+color+'" '+ex+'/>';
+const line=(points,color,width,ex='')=>'<path d="'+points+'" fill="none" stroke="'+color+'" stroke-width="'+width+'" '+ex+'/>';
+
+function landscape(){
+ let seed=1307;
+ const r=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ const dots=(x,y,n,size,hue)=>Array.from({length:n},()=>{
+   const t=6.28*r(),d=r()*size;
+   return '<circle cx="'+(x+d*Math.cos(t)).toFixed(1)+'" cy="'+(y+d*Math.sin(t)).toFixed(1)+'" r="'+(.35+3*r()**4).toFixed(2)+'" fill="'+hue+'" opacity="'+(.2+r()*.8).toFixed(2)+'"/>';
+ }).join('');
+ function tree(x,y,k){
+   let paths='';
+   function limb(x,y,a,len,n){
+     let u=x+Math.cos(a)*len,v=y+Math.sin(a)*len;
+     paths+=line('M'+x.toFixed(1)+' '+y.toFixed(1)+'L'+u.toFixed(1)+' '+v.toFixed(1),'#100c12',Math.max(.55,n*n*.23));
+     if(n>0){
+       limb(u,v,a+(r()-.5)*.65,len*.77,n-1);
+       limb(u,v,a+(r()<.5?1:-1)*(.3+r()*.83),len*.68,n-1);
+     }
+   }
+   limb(0,0,-1.6,37,6);
+   return '<g transform="translate('+x+' '+y+') scale('+k+')">'+paths+'</g>';
+ }
+ let art=rect(-1900,-1850,5000,5100,'#180f16');
+ art+=rect(-500,-570,2300,2400,'url(#night)')+rect(-500,-231,2300,300,'url(#night)');
+ art+='<circle cx="474" cy="-108" r="62" fill="#d62f26" opacity=".12"/><circle cx="474" cy="-108" r="49" fill="url(#moon)"/>'+dots(474,-108,110,47,'#bf2a1b55');
+ for(let j=0;j<42;j++){
+   const x=Math.round(180+r()*840),y=Math.round(r()*140-185);
+   art+='<path d="M'+x+' '+y+'l-53 2 36-6 62 1 29 6Z" fill="#180d15" opacity=".24"/>';
+ }
+ for(let j=0;j<21;j++){
+   const x=320+(j*113)%650,y=-48-(j*31)%61;
+   art+=rect(x,y,55,120,'#200e18','opacity=".65"')+rect(x+3,y-12,5,16,'#29111b');
+ }
+ function block(x,y,w,n,rows){
+   let b=rect(x,y,w,10-y,'url(#wall)','stroke="#100c11" stroke-width="2"')+rect(x-4,y-5,w+8,6,'#120b10')+rect(x,y+3,w,1,'#743338');
+   for(let i=0;i<n;i++)for(let j=0;j<rows;j++){
+     const a=x+7+i*(w-9)/n,z=y+10+18*j;
+     const color=r()<.19?(r()<.5?'#d6382a':'#84312c'):'#0b0a0d';
+     b+=rect(a,z,8,12,color)+rect(a,z+4,8,1,'#221118')+rect(a+4,z,1,12,'#221118');
+   }
+   return b;
+ }
+ art+=line('M380-103Q500-17 510-108T810-79T972-131M370-112Q480-39 510-110Q671-73 830-107','#140911',1.6);
+ art+=block(451,-64,108,7,3)+block(703,-61,108,7,3)+block(510,-92,240,16,5);
+ art+=rect(544,-108,17,12,'#140b12')+rect(728,-137,4,43,'#170c14')+line('M716-133h28m-22 9h20m-25 30l13-32 14 32','#1b1015',1.4);
+ art+=block(577,-114,106,7,6)+rect(602,-139,56,143,'#190e15')+rect(598,-142,64,5,'#0e0b0e');
+ art+='<g class="beacon"><circle cx="630" cy="-115" r="24" fill="#b71221" opacity=".2"/><path d="M613-115h34M630-132v34" stroke="#ff3c32" stroke-width="10"/><path d="M613-115h34M630-132v34" stroke="#ff9471" stroke-width="3"/></g>';
+ art+=label(630,-79,'病 棟 13',12,'#c99a86','font-family="serif" font-weight="bold"')+
+      rect(612,-63,36,56,'#440e19')+rect(615,-60,30,51,'#91302c')+rect(616,-57,28,46,'#370b11')+
+      '<path d="M623-10l3-22-2-9q7-7 11 0l-1 4 4 5 2 22Z" fill="#0a090d"/><circle cx="630" cy="-46" r="5" fill="#100b10"/>'+rect(587,-70,86,4,'#0e0a0f');
+ for(const [x,y,k] of [[306,3,1.12],[381,6,.99],[430,2,.55],[799,3,.78],[895,5,1.3],[951,6,.65]])art+=tree(x,y,k);
+ for(let j=0;j<19;j++){
+   const x=320+Math.floor(r()*640),y=-170+Math.floor(r()*122);
+   if(x<570||x>720)art+='<path d="M'+x+' '+y+'q4-2 8 2 3-6 8-6-4 3-7 9Z" fill="#130b12"/>';
+ }
+ for(let j=0;j<360;j++){
+   const x=Math.round(285+r()*690),y=Math.round(r()*200-206);
+   art+=line('M'+x+' '+y+'l-2 8','#f3d0b4',.55,'opacity=".14"');
+ }
+ art+=rect(310,-11,640,11,'#11090e')+line('M0-20H594M665-20H1260','#10070d',3);
+ for(let j=0;j<73;j++)if(j<33||j>39)art+=line('M'+(270+j*10)+' -27v26','#10070d',2);
+ for(const [x,y] of [[180,160],[1080,160],[180,1090],[1080,1090]]){
+   art+=dots(x,y,125,112,'#951422')+'<use href="#hand" transform="translate('+x+' '+y+') rotate(-25) scale(1.2)" opacity=".85"/>';
+ }
+ $('sky').innerHTML=art;
+ let land='';
+ for(const c of cells.values())if(c.y%3===0&&c.x%3===0){
+   const x=c.x*60,y=c.y*60;
+   land+=rect(x,y,180,180,'url(#veil)')+dots(x+30+r()*130,y+20+r()*100,50,48,'#8b1321');
+   for(let t=0;t<10;t++){
+     const u=Math.floor(x+6+r()*159),h=Math.floor(4+82*r()**2),w=Math.floor(2+r()*6);
+     land+='<path d="M'+u+' '+y+'q'+w+' 4 '+w+' '+h+'q2 8 4 0V'+(y+11)+'q1-10 7-11Z" fill="url(#bleed)" opacity=".85"/>';
+   }
+   if((c.x+c.y)%9===0||c.x===6&&c.y===3)land+='<use href="#hand" transform="translate('+(x+95)+' '+(y+92)+') rotate('+(r()*60-30)+') scale(.8)" opacity=".8"/>';
+ }
+ for(const a of areas)land+=rect(a.x*60-3,a.y*60-3,546,546,'none','stroke="#c66854" stroke-width="3"');
+ $('land').innerHTML=land;
+}
+
+function outline(a,g){
+ const [kind,...ids]=g;
+ if(!ids.every(i=>visible(cells.get(a.ids[i]))))return '';
+ const pts=ids.map(i=>center(a.ids[i]));
+ const [[x,y],[xx,yy]]=pts;
+ if(['white','black','X'].includes(kind)){
+   const u=(x+xx)/2,v=(y+yy)/2;
+   if(kind==='X')return '<circle cx="'+u+'" cy="'+v+'" r="10" fill="#fff0dc"/>'+label(u,v+6,'X',17,'#8d1221','font-weight="900"');
+   return '<circle cx="'+u+'" cy="'+v+'" r="8.1" fill="'+(kind==='white'?'white':'#19151c')+'" stroke="'+(kind==='white'?'#271e22':'#fff7dc')+'" stroke-width="2.4"/>';
+ }
+ if(kind==='pulse'||kind==='run')return line('M'+pts.join('L'),kind==='pulse'?'#e93c45':'#9556d1',14,'stroke-linejoin="round" stroke-linecap="round" opacity=".6"');
+ if(kind==='arrow'){
+   const [u,v]=pts.at(-1),[q,z]=pts.at(-2);
+   const tip=Math.atan2(v-z,u-q)*180/Math.PI;
+   const color='#517582';
+   return line('M'+[x+(xx-x)*.37,y+(yy-y)*.37]+'L'+pts.slice(1).join('L'),color,5,'stroke-linejoin="round"')+
+     '<circle cx="'+x+'" cy="'+y+'" r="22" fill="none" stroke="'+color+'" stroke-width="4"/>'+
+     '<path d="M-7-11 6 0-7 11" transform="translate('+u+' '+v+') rotate('+tip+') translate(12 0)" fill="none" stroke="'+color+'" stroke-width="5" stroke-linejoin="round"/>';
+ }
+ const sum=kind;
+ let d='';
+ for(const i of ids){
+   const x=(a.x+col(i))*60,y=(a.y+row(i))*60;
+   const t=ids.includes(i-9),b=ids.includes(i+9),l=col(i)>0&&ids.includes(i-1),r=col(i)<8&&ids.includes(i+1);
+   const x0=x+(l?-4:4),x1=x+(r?64:56),y0=y+(t?-4:4),y1=y+(b?64:56);
+   if(!t)d+='M'+(i===ids[0]?25+x:x0)+' '+(y+4)+'H'+x1;
+   if(!b)d+='M'+x0+' '+(y+56)+'H'+x1;
+   if(!l)d+='M'+(x+4)+' '+(i===ids[0]?y+18:y0)+'V'+y1;
+   if(!r)d+='M'+(x+56)+' '+y0+'V'+y1;
+ }
+ return line(d,'#893e35',1.6,'stroke-dasharray="4 2.6"')+label(pts[0][0]-17,pts[0][1]-15,sum,15,'#852125','font-weight="700"');
+}
+
+function draw(){
+ let base='',grid='',marks='',top='',fog='';
+ $('seals').innerHTML=rect(544,544,172,172,'#160e14','rx="20"')+
+   '<path d="M554 618Q630 535 706 618Q630 701 554 618Z" fill="#dfac8e"/><circle cx="630" cy="618" r="35" fill="#ad1b26"/><circle cx="630" cy="618" r="20" fill="#120911"/><circle cx="639" cy="609" r="6" fill="#ffdfc8"/>'+
+   label(630,692,s.escaped?'已逃离':'病历 '+charts.filter(t=>lit(t.k)).length+' / 4',23,'#f6bc99');
+ const sel=cells.get(s.sel),same=value(sel),rel=new Set();
+ for(const {n,i} of sel.links)if(zoneOpen(n))peers[i].forEach(j=>rel.add(areas[n].ids[j]));
+ const manual=focus.length>0||target!==-1;
+ for(const c of cells.values()){
+   const {x,y,p}=c,X=x*60,Y=y*60;
+   if(!visible(c)){
+     if(x%3===0&&y%3===0){
+       const name=({'9-3':'急诊走廊','0-6':'血库','18-6':'手术室','9-15':'13 号柜','9-18':'太平间'})[x+'-'+y];
+       if(name)fog+=rect(X+18,Y+62,144,56,'#1c0d14','rx="4" stroke="#873236" stroke-width="2"')+label(X+90,Y+99,name,24,'#f3c5a2','letter-spacing="2"');
+     }
+     continue;
+   }
+   const num=value(c),k=keys.get(p),marked=k!==undefined,shared=c.links.length>1;
+   const chosen=manual?target===p:p===s.sel;
+   let fill=shared?'#c6d8d5':'#f6ebda';
+   if(manual?focus.includes(p):rel.has(p))fill=manual?'#ffdb80':shared?'#abc9c5':'#ebd7c4';
+   if(!manual&&same&&num===same)fill='#e6b9b0';
+   if(marked&&!lit(k)&&!manual)fill='#ffb19b';
+   if(chosen)fill=manual?'#ffac6b':'#fac784';
+   base+=rect(X,Y,60,60,fill,'stroke="#998478" stroke-width="1.2"');
+   if(x%3===0&&y%3===0)grid+=rect(X,Y,180,180,'none','stroke="'+(shared?'#36555c':'#2c1a1a')+'" stroke-width="4"');
+   if(chosen)grid+=rect(X+2,Y+2,56,56,'none','stroke="#a81426" stroke-width="4.5"');
+   if(marked){
+     if(lit(k))top+=line('M'+(X+43)+' '+(Y+11)+'l4 4 8-9','#7a2728',3);
+     else if(num||s.notes[p])top+='<use href="#drop" transform="translate('+(X+48)+' '+(Y+11)+') scale(.85)"/>';
+     else top+='<use class="star" href="#drop" transform="translate('+(X+30)+' '+(Y+30)+') scale(1.4)"/>';
+   }
+   if(num)marks+=label(X+30,Y+43,num,34,c.given?'#171518':'#9b1225','font-weight="'+(c.given?800:600)+'" stroke="'+fill+'" stroke-width="2.7" paint-order="stroke"');
+   else if(s.notes[p])for(const d of D)if(s.notes[p]&(1<<d)){
+     const tight=marked||c.links[0].n===1||c.links[0].n===3;
+     marks+=label(X+14+16*((d-1)%3),Y+(tight?27:19)+(tight?13:16)*Math.floor((d-1)/3),d,tight?14:16,'#191226','stroke="'+fill+'" stroke-width="2.4" paint-order="stroke" font-weight="700"');
+   }
+   top+=rect(X,Y,60,60,'transparent','data-p="'+p+'"');
+ }
+ const ornaments=areas.flatMap(a=>a.groups.map(g=>outline(a,g))).join('');
+ $('tiles').innerHTML=fog+base+grid+ornaments+marks+top;
+ const pos=sel.links.find(l=>l.n===s.zone)||sel.links[0];
+ view.setAttribute('aria-label',areas[pos.n].name+'，'+cellName(pos.i)+(same?'，数字 '+same:'，空格')+(sel.given?'，已知数':'')+(keys.has(sel.p)?'，血印格':'')+'。方向键移动，数字键填数。');
+}
+
+
+// 地图坐标独立于屏幕尺寸。缩放时，手指或鼠标下的点保持不动。
+let camera={x:630,y:90,k:1,mode:'region'};
+const size=()=>[view.clientWidth||1,view.clientHeight||1];
+const scale=()=>Math.min(...size())/569;
+const minScale=()=>Math.min(size()[0]/1320,size()[1]/1320);
+const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
+function project(){
+ const [w,h]=size(),a=camera;
+ a.k=clamp(a.k,minScale(),scale()*3.6);
+ const W=w/a.k,H=h/a.k;
+ a.x=clamp(a.x,Math.min(W*.26,630),Math.max(1260-W*.26,630));
+ a.y=clamp(a.y,Math.min(H*.08,630),Math.max(1260-H*.22,630));
+ map.setAttribute('viewBox',[a.x-W/2,a.y-H/2,W,H].join(' '));
+ $('zoom').textContent=Math.round(a.k/scale()*100)+'%';
+ $('minus').disabled=a.k<=minScale()+.0001;
+ $('plus').disabled=a.k>=scale()*3.599;
+}
+function fit(mode='region'){
+ const a=areas[s.zone];
+ if(mode==='all')camera={x:630,y:630,k:minScale(),mode};
+ else if(mode==='start')camera={x:630,y:88,k:scale(),mode};
+ else if(mode==='point'){
+   const [x,y]=center(s.sel);camera={x,y,k:scale()*1.64,mode};
+ }else camera={x:60*a.x+270,y:60*a.y+270,k:scale(),mode:'region'};
+ project();
+}
+function world(x,y){
+ const box=view.getBoundingClientRect();
+ return [camera.x+(x-box.left-box.width/2)/camera.k,camera.y+(y-box.top-box.height/2)/camera.k];
+}
+function zoomAt(k,x,y){
+ const pt=world(x,y);
+ camera.mode='free';camera.k=clamp(k,minScale(),scale()*3.6);
+ const after=world(x,y);camera.x+=pt[0]-after[0];camera.y+=pt[1]-after[1];project();
+}
+function zoomCenter(factor){
+ const box=view.getBoundingClientRect();
+ zoomAt(camera.k*factor,box.left+box.width/2,box.top+box.height/2);
+}
+function keepInView(p){
+ const [x,y]=center(p),[w,h]=size();
+ if((Math.abs(x-camera.x)+30)*camera.k>w/2||(Math.abs(y-camera.y)+30)*camera.k>h/2||camera.k<scale()*.78)fit();
+}
+$('all').onclick=()=>fit('all');
+$('locate').onclick=()=>fit(lit(0)?'region':'start');
+$('minus').onclick=()=>zoomCenter(.8);
+$('plus').onclick=()=>zoomCenter(1.25);
+new ResizeObserver(()=>camera.mode==='free'?project():fit(camera.mode)).observe(view);
+const fingers=new Map();
+let start=null,drag=false;
+function gesture(){
+ const [p,q]=[...fingers.values()];
+ return q?{x:(p.x+q.x)/2,y:(p.y+q.y)/2,len:Math.max(1,Math.hypot(q.x-p.x,q.y-p.y))}:{...p,len:1};
+}
+view.onpointerdown=e=>{
+ if(e.button!==0&&e.pointerType==='mouse')return;
+ view.focus({preventScroll:true});view.setPointerCapture(e.pointerId);
+ fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ start=gesture();drag=fingers.size>1;
+};
+view.onpointermove=e=>{
+ if(!fingers.has(e.pointerId))return;
+ const old=gesture();fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ const g=gesture();
+ if(!drag&&Math.hypot(g.x-start.x,g.y-start.y)<5)return;
+ drag=true;camera.mode='free';
+ if(fingers.size>1)zoomAt(camera.k*g.len/old.len,old.x,old.y);
+ camera.x-=(g.x-old.x)/camera.k;camera.y-=(g.y-old.y)/camera.k;project();
+};
+view.onpointerup=e=>{
+ if(!fingers.delete(e.pointerId)||drag||fingers.size)return;
+ const point=world(e.clientX,e.clientY),[x,y]=point.map(t=>Math.floor(t/60));
+ if(x<0||x>=21||y<0||y>=21)return;
+ const c=cells.get(id(x,y));
+ if(!c){if(x>=9&&x<12&&y>=9&&y<12)journal();return}
+ if(!visible(c)){
+   const n=c.links[0].n;
+   if(!zoneOpen(n))visit(n);else say('封锁还没解除。先解开亮区中的血滴格。');
+   return;
+ }
+ selectCell(c.p);
+ if(camera.k<scale()*.76)fit();
+};
+view.onpointercancel=view.onlostpointercapture=e=>{if(fingers.delete(e.pointerId))drag=true};
+view.oncontextmenu=e=>e.preventDefault();
+view.addEventListener('wheel',e=>{
+ e.preventDefault();zoomAt(camera.k*Math.exp(-clamp(e.deltaY,-200,200)*.002),e.clientX,e.clientY);
+},{passive:false});
+
+
+const charts=[
+ {k:1,name:'急诊登记',time:'02:19',note:'送来时已经没有脉搏。腕带上写着你的名字。'},
+ {k:6,name:'血库交接',time:'00:13',note:'共发出四袋血。空袋被挂回去了，里面还有东西在动。'},
+ {k:9,name:'手术记录',time:'03:03',note:'关掉监护仪后，心跳声从器械盘里传出。'},
+ {k:12,name:'冷柜签收',time:'01:47',note:'第十三号柜从里面推开了。尸袋里只剩一把生锈的钥匙。'}
+];
+const prizes=[
+ '走廊深处传来轮子碾过碎骨的声音。第二道血印出现了。',
+ '找到了第一份病历。急诊两侧的门同时渗出血来。',
+ '血库门已开。墙上全是拖向冷柜的血手印。',
+ '手术室已开。手术灯下，针和线正自己缝合。',
+ '血袋开始一滴一滴地倒流。中间两宫已开放。',
+ '冷库解冻，沿着地上的血迹找最后一枚血印。',
+ '拿到血库交接单。另一份通行记录藏在手术室。',
+ '监护仪响了一声。一道缝合线爬上了玻璃。',
+ '器械盘自行滑出，最后一枚血印露出来了。',
+ '拿到手术记录。另一份通行记录藏在血库。',
+ '最底排冷柜打开了。每张尸签都写着同一个名字。',
+ '13 号柜的封条裂开了。最后一张纸在正中央。',
+ '四份病历齐了。补齐四区的数字，去出口输入密码。'
+];
+function mission(){
+ const n=s.zone;
+ if(s.escaped)return ['天亮了 · 已逃离','病院在身后熄了灯。口袋里多了一张明晚的挂号单。'];
+ if(won(s))return ['最后一道门','点「病历」，用四份记录上的血字打开密码锁。'];
+ if(!lit(0))return ['急诊 · 血字求救','白点两边差 1，黑点两边成 2 倍，X 两边和为 10。填对血滴格，解除封锁。'];
+ if(n===1)return ['血库 · '+(lit(6)?'已取交接单':'逆流'),'虚线笼内无重复，数字和见左上角。红线相邻两数之差至少为 5。'];
+ if(n===2)return ['手术室 · '+(lit(9)?'已取记录':'缝合'),'紫线上的数连续且不重复，顺序不限。圆圈数字等于箭身数字之和。'];
+ if(n===3)return ['太平间 · '+(lit(12)?'最后的出口':lit(11)?'13 号柜':'混合规则'),'七种规则同时生效。点格子查看对应图例，点图例看例子。每条线单独判断。'];
+ if(!lit(1))return ['急诊 · 无人走廊','找出第二枚血印。只有标出黑点、白点和 X 的地方才有附加限制。'];
+ if(!lit(2)||!lit(3))return ['急诊 · 失血','左下角通往血库，右下角通往手术室。青灰色交界宫由两区共用。'];
+ if(!zoneOpen(3))return ['急诊 · 交接记录','分别找到血库和手术室的病历，才能打开太平间。'];
+ return ['急诊 · 出口上锁','太平间已经开放。补齐四区的数字，查阅病历开启出口。'];
+}
+function legend(){
+ const a=areas[s.zone],el=$('legend');
+ // 交界宫可能带有来自相邻区域的规则，选中后也能查看和高亮。
+ const matches=[];
+ for(const {n,i} of cells.get(s.sel).links){
+   const src=areas[n];
+   for(const g of src.groups){
+     const ps=g.slice(1).map(j=>src.ids[j]);
+     if(g.slice(1).includes(i)&&ps.every(p=>visible(cells.get(p))))matches.push({n,g,ps});
+   }
+ }
+ el.replaceChildren();
+ for(const k of new Set([...regionKinds[s.zone],...matches.map(m=>kindOf(m.g))])){
+   const b=document.createElement('button');
+   const groups=a.groups.filter(g=>kindOf(g)===k&&g.slice(1).every(j=>visible(cells.get(a.ids[j]))));
+   const hit=matches.find(m=>kindOf(m.g)===k);
+   b.innerHTML='<i class="'+k+'"></i>'+({white:'差 1',black:'2 倍',X:'和 10',pulse:'差 ≥ 5',run:'连续',cage:'笼和',arrow:'求和'})[k];
+   b.classList.toggle('hot',!!hit);
+   b.title=titles[k]+' · '+rules[k];b.setAttribute('aria-label',b.title);
+   b.onclick=()=>{
+     clearHint();
+     const sample=hit?.g||groups[0];
+     if(sample){
+       focus=hit?.ps||sample.slice(1).map(j=>a.ids[j]);
+       if(hit&&zoneOpen(hit.n)&&!focus.every(p=>a.ids.includes(p)))s.zone=hit.n;
+       fit(lit(0)?'region':'start');
+     }
+     say(titles[k]+' · '+rules[k]+(sample&&typeof sample[0]==='number'?' 高亮笼合计 '+sample[0]+'。':''));
+     render();
+   };
+   el.append(b);
+ }
+}
+function say(msg='',go){
+ const el=$('message');el.hidden=!msg;el.textContent=msg;
+ if(go!==undefined){
+   const b=document.createElement('button');b.textContent='前往'+areas[go].name;
+   b.onclick=()=>visit(go);el.append(b);
+ }
+}
+function clearHint(){stage=0;hint=null;focus=[];target=-1;say()}
+function selectCell(p){
+ const c=cells.get(p);
+ if(!c||!visible(c))return;
+ clearHint();s.sel=p;
+ if(!c.links.some(l=>l.n===s.zone))s.zone=c.links[0].n;
+ if(c.links.length===2)say(c.links.map(l=>areas[l.n].name+' '+coord(l.i)).join(' ＝ ')+'，两块盘共用此格。');
+ render();
+}
+function visit(n){
+ if(!zoneOpen(n)){
+   if(n===3)say('太平间封着两道锁，先拿到血库和手术室的两份病历。');
+   else say('先解开急诊'+(n===1?'左':'右')+'下宫的血滴格，才能进入'+areas[n].name+'。',s.zone?0:undefined);
+   return;
+ }
+ clearHint();s.zone=n;
+ const a=areas[n],open=a.ids.filter(p=>visible(cells.get(p)));
+ s.sel=open.find(p=>keys.has(p)&&!lit(keys.get(p))&&!value(cells.get(p)))??open.find(p=>!value(cells.get(p)))??open[0];
+ render();fit(lit(0)?'region':'start');save();
+}
+$('route').innerHTML=areas.map((a,n)=>'<button data-n="'+n+'">'+a.name+'<span></span></button>').join('');
+$('route').querySelectorAll('button').forEach((b,n)=>b.onclick=()=>visit(n));
+$('digits').innerHTML=D.map(d=>'<button data-d="'+d+'">'+d+'</button>').join('');
+$('digits').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>enter(i+1));
+function render(){
+ const final=won(s),sel=cells.get(s.sel),done=Object.keys(s.values).length;
+ const [title,desc]=mission();$('title').textContent=title;$('mission').textContent=desc;
+ $('lamps').querySelector('span').textContent=s.lights.filter(Boolean).length+' / 13 血印';
+ $('progress').textContent='已填 '+done+' / '+count;
+ $('bar').innerHTML=triggers.map((_,k)=>'<i class="'+(lit(k)?'lit':'')+'"></i>').join('');
+ $('route').querySelectorAll('button').forEach((b,n)=>{
+   b.setAttribute('aria-pressed',s.zone===n);
+   b.querySelector('span').innerHTML=!zoneOpen(n)?icon('lock').replace('class="ico"','class="ico lock"'):areas[n].ids.every(p=>value(cells.get(p))===cells.get(p).answer)?'✓':'';
+   b.title=zoneOpen(n)?'定位到'+areas[n].name:'还未解锁';
+ });
+ $('digits').classList.toggle('pencil',pencil);
+ $('digits').querySelectorAll('button').forEach((b,i)=>{
+   b.disabled=final||sel.given;
+   b.classList.toggle('active',pencil?!!(s.notes[sel.p]&(1<<(i+1))):value(sel)===i+1);
+ });
+ $('note').setAttribute('aria-pressed',pencil);
+ $('undo').disabled=!s.history.length||final;$('redo').disabled=!s.future.length||final;
+ $('erase').disabled=final||sel.given||!(value(sel)||s.notes[sel.p]);
+ $('hint').disabled=$('note').disabled=$('check').disabled=final;
+ $('hint').innerHTML=icon('bulb')+['我卡住了','圈出范围','讲这一步','我卡住了'][stage];
+ $('found').textContent=charts.filter(t=>lit(t.k)).length+'/4';
+ $('records').classList.toggle('ready',final&&!s.escaped);
+ $('hint').disabled=false;
+ if(final)$('hint').innerHTML=icon('lock')+(s.escaped?'查看结局':'打开出口');
+ legend();draw();displayTime();
+}
+function applyEntry(p,v,bits){
+ if(v)s.values[p]=v;else delete s.values[p];
+ if(bits)s.notes[p]=bits;else delete s.notes[p];
+ s.sel=p;
+ if(!areas[s.zone].ids.includes(p))s.zone=cells.get(p).links[0].n;
+}
+function enter(d){
+ const p=s.sel,c=cells.get(p);
+ if(!c||!visible(c)||c.given||won(s)||panel.open)return;
+ const old=value(c),bits=s.notes[p]||0;
+ if(pencil&&d&&old){say('请先擦除已填数字，再记候选。');return}
+ const note=pencil&&d?(bits^(1<<d)):0,v=note||pencil?0:d;
+ if(old===v&&bits===note)return;
+ clearHint();
+ s.history.push([p,old,bits,v,note]);if(s.history.length>600)s.history.shift();
+ s.future=[];applyEntry(p,v,note);
+ afterMove(p);
+}
+
+function afterMove(p){
+ const k=keys.get(p),before=lit(k);
+ light(s,p);
+ if(!before&&lit(k)){
+   const both=lit(6)&&lit(9)&&(k===6||k===9);
+   say(both?'两道门锁同时弹开。太平间传来手指抓挠铁皮的声音。':prizes[k],
+      both?3:k===2?1:k===3?2:k===6?zoneOpen(2)?2:0:k===9?zoneOpen(1)?1:0:undefined);
+   if(k===0)fit();
+ }
+ render();keepInView(p);
+ if(won(s)){stopClock();fit('all');journal()}
+ save();
+}
+function undo(redo=false){
+ const from=redo?s.future:s.history,to=redo?s.history:s.future;
+ if(!from.length||won(s))return;
+ clearHint();const item=from.pop();to.push(item);
+ const [p,old,bits,v,note]=item;applyEntry(p,redo?v:old,redo?note:bits);
+ afterMove(p);
+}
+$('undo').onclick=()=>undo();$('redo').onclick=()=>undo(true);
+$('erase').onclick=()=>enter(0);
+$('note').onclick=()=>{pencil=!pencil;render()};
+
+function firstError(){
+ const errors=Object.keys(s.values).map(Number).filter(p=>s.values[p]!==cells.get(p).answer);
+ const recent=new Map();
+ s.history.forEach(([p],idx)=>recent.set(p,idx));
+ return errors.sort((a,b)=>(recent.get(a)??-1)-(recent.get(b)??-1))[0];
+}
+function check(){
+ clearHint();const p=firstError();
+ if(p===undefined){say('目前填入的数字都正确。笔记由你自己判断。');render();return}
+ const c=cells.get(p),link=c.links[0];
+ s.sel=p;s.zone=link.n;target=p;
+ const conflict=c.links.flatMap(({n,i})=>peers[i].map(j=>areas[n].ids[j])).find(q=>visible(cells.get(q))&&value(cells.get(q))===value(c));
+ if(conflict!==undefined)focus=[conflict];
+ say(areas[link.n].name+' '+cellName(link.i)+' 的 '+value(c)+(conflict===undefined?' 与本题的唯一解不符。':' 与高亮的同伴格重复。')+'请先改正或擦除这一格。');
+ render();keepInView(p);
+}
+
+function explanation(m){
+ const {i,d,v,u,raw,reasons}=m,where=cellName(i);
+ const unitName=k=>'第 '+(k%9+1)+[' 行',' 列',' 宫'][Math.floor(k/9)];
+ const name=g=>typeof g.kind==='number'?g.kind+' 笼':titles[g.kind];
+ const opts=j=>coord(j)+' 可选 '+m.opt[j].join('、');
+ if(m.type==='pair'){
+   const digits=m.opt[m.pair[0]].join(' 和 ');
+   return unitName(u)+'里，'+m.pair.map(coord).join('、')+' 都只能从 '+digits+' 中选，正好占满这两个数。'+opts(i)+'，去掉这对数字，只剩 '+d+'。';
+ }
+ if(m.type==='lock')return unitName(u)+'的 '+m.ban+' 只能在 '+m.union.map(coord).join('、')+'，这些格都在'+unitName(m.to)+'。因此同一'+unitName(m.to)+'的其他位置不能填 '+m.ban+'。'+opts(i)+'，只能填 '+d+'。';
+ if(m.type==='hidden'){
+   const why=[];
+   for(const j of units[u])if(i!==j&&!v[j]){
+     const q=peers[j].find(q=>v[q]===d);
+     const r=reasons[j].find(g=>g.removed.includes(d));
+     why.push(coord(j)+(q!==undefined?' 与 '+coord(q)+' 的 '+d+' 冲突':' 受'+name(r)+'限制，不能填 '+d));
+   }
+   return '找'+unitName(u)+'里的 '+d+'。'+(why.length?why.join('，')+'。':'其他位置均已填。')+'只剩'+where+'能填 '+d+'。';
+ }
+ if(m.type==='single')return where+'的同行、同列、同宫已出现 '+D.filter(x=>x!==d).join('、')+'，只缺 '+d+'。';
+ const g=reasons[i][0];
+ if(g&&g.cells.length===2&&reasons[i].length===1){
+   const other=g.cells[1-g.index],q=v[other];
+   if(q&&(g.kind==='X'||typeof g.kind==='number')){
+     const sum=g.kind==='X'?10:g.kind;
+     return name(g)+'两格合计 '+sum+'。'+coord(other)+' 已经是 '+q+'，所以'+where+'填 '+d+'（'+sum+' − '+q+' ＝ '+d+'）。';
+   }
+ }
+ const why=reasons[i].map(g=>{
+   const ways=g.ways.length<=4?'可行排法为 '+g.ways.map(w=>w.join('·')).join(' 或 '):'有 '+g.ways.length+' 种可行排法';
+   const possible=[...new Set(g.ways.map(w=>w[g.index]))].sort();
+   return name(g)+'涉及 '+g.cells.map(coord).join('、')+'。'+(typeof g.kind==='number'?'各格不重复，合计 '+g.kind+'。':rules[g.kind])+'结合行列宫，'+ways+'，第 '+(g.index+1)+' 位能填 '+possible.join('、')+'。';
+ }).join('');
+ return where+'初选 '+raw[i].join('、')+'。'+why+'所以这里填 '+d+'。';
+}
+function help(){
+ if(won(s)){journal();return}
+ if(firstError()!==undefined){check();return}
+ if(stage===3)clearHint();
+ if(!hint)hint=nextMove(s,s.zone);
+ if(!hint){say('请检查上一步或撤销后再试。');return}
+ const m=hint,a=areas[m.n];
+ stage++;
+ if(stage===1)say({...titles,single:'唯一候选数',hidden:'区内唯一位置',pair:'显性数对',lock:'宫行列交集'}[m.type]);
+ else{
+   s.zone=m.n;
+   const zone=m.type==='lock'?[...units[m.u],...units[m.to]]:m.u!==undefined?units[m.u]:
+     m.reasons[m.i].length?m.reasons[m.i].flatMap(g=>g.cells):units[18+box(m.i)];
+   focus=[...new Set(zone)].filter(j=>m.visible.has(j)).map(j=>a.ids[j]);
+   if(stage===2)say(a.name+' · 看金色范围，找一处可以确定的数字。');
+   else{s.sel=m.p;target=m.p;say(a.name+' · '+explanation(m))}
+   fit(lit(0)?'region':'start');
+ }
+ render();
+}
+$('hint').onclick=help;$('check').onclick=check;
+document.addEventListener('keydown',e=>{
+ if(panel.open||e.altKey)return;
+ const key=e.key.toLowerCase();
+ if(e.ctrlKey||e.metaKey){
+   if(key==='z'||key==='y'){e.preventDefault();undo(key==='y'||e.shiftKey)}
+   return;
+ }
+ if(/^[1-9]$/.test(key))enter(+key);
+ else if(['backspace','delete','0'].includes(key))enter(0);
+ else if(key==='n')$('note').click();
+ else if(key==='h')$('hint').click();
+ else if(key==='+'||key==='=')zoomCenter(1.25);
+ else if(key==='-')zoomCenter(.8);
+ else if(key==='f')fit('all');
+ else if(key===' ')$('locate').click();
+ else if(key.startsWith('arrow')){
+   const [dx,dy]={arrowleft:[-1,0],arrowright:[1,0],arrowdown:[0,1],arrowup:[0,-1]}[key];
+   const c=cells.get(s.sel);
+   for(let i=1;i<=21;i++){
+     const x=c.x+i*dx,y=c.y+i*dy;
+     if(x<0||x>=21||y<0||y>=21)break;
+     const next=cells.get(id(x,y));
+     if(next&&visible(next)){selectCell(next.p);keepInView(next.p);break}
+   }
+ }else return;
+ e.preventDefault();
+});
+
+
+let started=null;
+const elapsed=()=>s.elapsed+(started===null?0:Math.max(0,performance.now()-started));
+function timeText(ms){
+ const secs=Math.floor(ms/1000),pad=n=>String(n).padStart(2,'0');
+ return (secs>=3600?Math.floor(secs/3600)+':':'')+pad(Math.floor(secs/60)%60)+':'+pad(secs%60);
+}
+function displayTime(){$('timer').textContent=timeText(elapsed())}
+function stopClock(){s.elapsed=elapsed();started=null;displayTime()}
+function resume(){if(!document.hidden&&!panel.open&&!won(s)&&started===null)started=performance.now()}
+function packet(){return JSON.stringify({format:saveKey,game:{...s,elapsed:Math.floor(elapsed())}})}
+function save(){
+ try{localStorage.setItem(saveKey,packet());$('saveWarning').hidden=true}catch{$('saveWarning').hidden=false}
+}
+function decode(json){
+ const {format,game:g}=JSON.parse(json);
+ if(format!==saveKey||!g||!Number.isSafeInteger(g.elapsed)||g.elapsed<0||!areas[g.zone]||!Number.isInteger(g.zone)
+   ||!Array.isArray(g.lights)||g.lights.length>13||!Array.isArray(g.history)||!Array.isArray(g.future)
+   ||g.history.length+g.future.length>600)throw Error('格式错误');
+ const data=fresh();data.elapsed=g.elapsed;
+ g.lights.forEach((yes,k)=>{
+   if(!yes)return;
+   if(yes!==true||!canSee(cells.get(triggers[k]),data))throw Error('开雾顺序错误');
+   data.lights[k]=true;
+ });
+ const valid=(p,v,bits)=>{
+   const c=cells.get(p);
+   return !!c&&!c.given&&canSee(c,data)&&Number.isInteger(v)&&v>=0&&v<=9&&Number.isInteger(bits)&&bits>=0&&bits<1024&&bits%2===0&&!(v&&bits);
+ };
+ for(const [key,val] of Object.entries(g.values)){
+   const p=+key;
+   if(String(p)!==key||!valid(p,val,0)||!val)throw Error('无效数字');
+   data.values[p]=val;light(data,p);
+ }
+ for(const [key,val] of Object.entries(g.notes)){
+   const p=+key;
+   if(String(p)!==key||!valid(p,data.values[p]||0,val))throw Error('无效笔记');
+   data.notes[p]=val;
+ }
+ for(const key of ['history','future'])data[key]=g[key].map(entry=>{
+   if(!Array.isArray(entry)||entry.length!==5||!valid(entry[0],entry[1],entry[2])||!valid(entry[0],entry[3],entry[4]))throw Error('无效记录');
+   return entry;
+ });
+ if(cells.has(g.sel)&&canSee(cells.get(g.sel),data)){
+   data.sel=g.sel;
+   data.zone=areas[g.zone].ids.includes(g.sel)&&unlocked(g.zone,data.lights)?g.zone:cells.get(g.sel).links[0].n;
+ }
+ data.escaped=won(data)&&g.escaped===true;
+ return data;
+}
+function show(title,lines,menu=false,action=null,caption='确认'){
+ stopClock();$('panelTitle').textContent=title;
+ $('copy').replaceChildren(...lines.map(t=>{const p=document.createElement('p');p.textContent=t;return p}));
+ $('files').hidden=!menu;$('confirm').hidden=!action;
+ $('confirm').textContent=caption;$('confirm').onclick=action;
+ $('close').textContent=action?'取消':'回到地图';
+ if(!panel.open)panel.showModal();
+}
+function install(data){
+ s=data;pencil=false;clearHint();render();fit(won(s)?'all':lit(0)?'region':'start');save();panel.close();
+}
+$('close').onclick=()=>panel.close();
+panel.onclose=resume;
+$('clock').onclick=()=>show(won(s)?'已完成':'探索已暂停',['累计用时 '+timeText(elapsed())+'。']);
+
+$('rules').onclick=()=>show(areas[s.zone].name+' · 区域规则',[baseRule,...regionKinds[s.zone].map(k=>titles[k]+'　'+rules[k]),'行列从本区左上角开始计数，封锁中的格子也算在内。点图例能查看对应的格子。']);
+function ending(){
+ show('天亮了 · 已逃离',['锁舌弹开。你走出医院，身后响起接诊铃。','门外的失踪告示上印着你的照片。日期是明天。','你解开了 13 枚血印，找齐 4 份病历，完成全部 288 格。数独用时 '+timeText(s.elapsed)+'。']);
+}
+function journal(){
+ if(s.escaped){ending();return}
+ const done=won(s);
+ show(done?'出口 · 四位密码':'档案室 · 四份病历',[done?'门缝里塞着一张纸。请按同一天的记录时间，由早到晚抄下四个血字。':'四个区域各藏一张病历。填对血滴格取回记录，四块盘都解开后才能使用出口。']);
+ const root=$('copy');
+ for(const t of charts){
+   const card=document.createElement('div');card.className='chart';
+   if(lit(t.k)){
+     const b=document.createElement('strong');b.textContent=t.time+'　'+t.name+'　血字 '+cells.get(triggers[t.k]).answer;
+     card.append(b,t.note);
+   }else card.textContent=t.name+'　·　未找到';
+   root.append(card);
+ }
+ if(!done)return;
+ const field=document.createElement('input');field.id='code';field.placeholder='••••';field.inputMode='numeric';field.maxLength=4;
+ field.autocomplete='off';field.setAttribute('aria-label','四位出口密码');
+ const info=document.createElement('p');info.id='statusText';info.setAttribute('role','status');
+ const ordered=[...charts].sort((a,b)=>a.time.localeCompare(b.time));
+ const answer=ordered.map(t=>cells.get(triggers[t.k]).answer).join('');
+ function tryDoor(){
+   if(field.value!==answer){info.textContent=field.value.length<4?'请输入四个数字。':'门锁响了两下。再看一眼病历上的时间。';field.select();return}
+   s.escaped=true;save();render();ending();
+ }
+ field.oninput=()=>field.value=field.value.replace(/\D/g,'');
+ field.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();tryDoor()}};
+ const help=document.createElement('button');help.id='caseHelp';help.textContent='密码提示';
+ help.onclick=()=>{info.textContent=ordered.map(t=>t.name).join(' → ');help.textContent='查看密码';help.onclick=()=>{info.textContent='血字顺序为 '+answer}};
+ root.append(field,help,info);$('confirm').hidden=false;$('confirm').textContent='打开出口';$('confirm').onclick=tryDoor;
+}
+$('records').onclick=journal;
+$('menu').onclick=()=>show('血色病院 · 值班手册',[
+ '凌晨，医院的门从外面反锁了。找到四份病历，解开所有空格，去档案室核对出口密码。',
+ baseRule,'填对血滴格能打开新区域，写笔记不会解锁。撤销或擦除数字会保留已解除的封锁。急诊通往两翼，取回两翼的病历才能进入太平间。',
+ '点规则图例可查看例子。连续按「我卡住了」依次看技巧、范围和这一步的推导。查错时定位仍有影响的错误。',
+ '单指或鼠标拖动，双指或滚轮缩放。「全图」看路线，点区域名定位。键盘可用方向键、数字键、N 笔记、H 提示、空格定位和 F 全图。',
+ '本章在当前浏览器独立保存。数独填完时停表。可以在这里导出存档，换设备后读取。'
+],true);
+$('reset').onclick=()=>show('重新探索血色病院？',['本次冒险的数字、笔记、解锁记录和用时会清空。原题库的进度会保留。'],false,()=>install(fresh()),'清空冒险并重新开始');
+$('export').onclick=()=>{
+ const a=document.createElement('a');a.download='留一格-血色病院.json';
+ a.href=URL.createObjectURL(new Blob([packet()],{type:'application/json'}));
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+};
+$('load').onclick=()=>$('file').click();
+$('file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;e.target.value='';
+ try{
+   if(f.size>250000)throw Error('文件太大');
+   const data=decode(await f.text());
+   show('读取血色病院存档？',['已填 '+Object.keys(data.values).length+' 格，解除 '+data.lights.filter(Boolean).length+' 枚血印，用时 '+timeText(data.elapsed)+'。读取会替换本机的血色病院进度。'],false,()=>install(data),'读取存档');
+ }catch{show('无法读取',['请使用从血色病院导出的完整 JSON 文件。原进度已保留。'])}
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stopClock();save()}else resume()});
+window.addEventListener('pagehide',()=>{stopClock();save()});
+window.addEventListener('pageshow',resume);
+try{const raw=localStorage.getItem(saveKey);if(raw)s=decode(raw)}catch{say('未能读取本机记录，当前为新地图。')}
+landscape();render();fit(won(s)?'all':lit(0)?'region':'start');resume();
+setInterval(displayTime,500);setInterval(()=>{if(started!==null)save()},15000);
+if('serviceWorker' in navigator && window.isSecureContext && location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body>
+</html>
