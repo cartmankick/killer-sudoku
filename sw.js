@@ -2,7 +2,7 @@
 const cacheName='liuyige-killer-sudoku-v1';
 const base=self.registration.scope;
 const page=new URL('index.html',base).href;
-const files=['index.html','icon-192.png','icon-512.png','app.webmanifest'].map(p=>new URL(p,base).href);
+const files=['index.html','mist.html','icon-192.png','icon-512.png','app.webmanifest'].map(p=>new URL(p,base).href);
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(cacheName).then(cache=>cache.addAll(files)).then(()=>self.skipWaiting()));
 });
@@ -16,7 +16,7 @@ self.addEventListener('fetch',event=>{
   event.respondWith((async()=>{
     const cache=await caches.open(cacheName);
     const saved=await cache.match(key);
-    if(saved&&key!==page)return saved;
+    if(saved&&!key.endsWith('.html'))return saved;
     try{
       const response=await fetch(request,{signal:AbortSignal.timeout(6500)});
       if(!response.ok)return saved||response;
