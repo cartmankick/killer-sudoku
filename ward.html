@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#100d10">
+<meta name="theme-color" content="#06090e">
 <link rel="icon" href="./icon-192.png"><link rel="apple-touch-icon" href="./icon-192.png"><link rel="manifest" href="./app.webmanifest">
 <title>血色病院 · 留一格数独</title>
 <style>
 *{box-sizing:border-box}
-:root{--ink:#f2e3d6;--teal:#ff968c;--dim:#c4ada7;--line:#473034;--mint:#6f3136;--paper:#201b1e;--serif:"STZhongsong","Songti SC","SimSun",serif}
-body{margin:0;background:#0f0d10;color:var(--ink);font:15px/1.55 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-tap-highlight-color:transparent}
+:root{--ink:#f2e3d6;--teal:#eedabc;--dim:#afbec0;--line:#293a41;--mint:#6f3136;--paper:#101a20;--serif:"STZhongsong","Songti SC","SimSun",serif}
+body{margin:0;background:#06090e;color:var(--ink);font:15px/1.55 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-tap-highlight-color:transparent}
 button,a,input{font:inherit;color:inherit;touch-action:manipulation}
 button,a{border:none;border-radius:10px;padding:0;background:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;text-decoration:none}
 button:disabled{opacity:.42;cursor:default}
@@ -21,15 +21,15 @@ header,.row,.brand,.controls,.track,.status,.tools,.route,.actions,.heading{disp
 header,.row,.heading,.status,.tools{justify-content:space-between}
 header{height:78px;gap:12px}
 .brand{gap:14px}
-.brand a{color:var(--dim);font-size:15px;padding-right:14px;border-right:1px solid #6b423b;border-radius:0;min-height:22px}
+.brand a{color:var(--dim);font-size:15px;padding-right:14px;border-right:1px solid #33474d;border-radius:0;min-height:22px}
 h1,h2,p{margin:0}
 h1{font:900 25px/1.25 var(--serif);letter-spacing:3px}
 header button{font-size:14px;padding:0 12px;background:var(--paper);border:1px solid var(--line)}
 #clock{font-variant-numeric:tabular-nums;border:none;background:none;color:var(--teal);margin-right:4px}
 #clock svg{width:16px}
 .game{display:grid;grid-template-columns:minmax(0,1fr) 366px;gap:20px}
-.atlas{display:flex;flex-direction:column;min-width:0;border-radius:12px;overflow:hidden;box-shadow:0 6px 22px #0008;background:#1a1114;color:#f7f2dc}
-#view{position:relative;flex:auto;height:clamp(510px,calc(100svh - 178px),710px);min-height:0;overflow:hidden;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;background:radial-gradient(ellipse at 46% 32%,#48171c,#210f16 70%,#100c10)}
+.atlas{display:flex;flex-direction:column;min-width:0;border-radius:12px;overflow:hidden;box-shadow:0 6px 22px #0008;background:#0b1219;color:#f7f2dc}
+#view{position:relative;flex:auto;height:clamp(510px,calc(100svh - 178px),710px);min-height:0;overflow:hidden;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;background:#0b1219}
 #view:active{cursor:grabbing}
 #view:focus-visible{outline:3px solid #f3bd6e;outline-offset:-4px}
 #map{width:100%;height:100%;display:block;overflow:hidden;touch-action:none}
@@ -38,23 +38,23 @@ header button{font-size:14px;padding:0 12px;background:var(--paper);border:1px s
 #map .star{animation:gleam 2.5s ease-in-out infinite}
 @keyframes gleam{50%{opacity:.45}}
 @media(prefers-reduced-motion:reduce){#map .star{animation:none}}
-.tools{background:#1b1419;padding:7px 14px;border-top:1px solid #67353a;gap:2px;font-size:14px}
+.tools{background:#101a20;padding:7px 14px;border-top:1px solid #2a3b42;gap:2px;font-size:14px}
 .tools button{padding:0 10px;min-width:38px;min-height:36px}
-.tools span{color:#e2ccc2;width:52px;text-align:center;font:14px "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+.tools span{color:#b6c4c5;width:52px;text-align:center;font:14px "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
 .tools .ico{width:17px}
-.tools button:active{background:#603434}
-#locate{color:#ff9380}
+.tools button:active{background:#264145}
+#locate{color:#f1ce9b}
 aside{display:flex;flex-direction:column;gap:13px}
 .card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px}
 .status{color:var(--dim);font-size:13px}
-.status b{font-size:14px;display:flex;gap:6px;align-items:center;color:#ff9281}
+.status b{font-size:14px;display:flex;gap:6px;align-items:center;color:#e7b9a4}
 .status .ico{color:#d7464d}
 .track{gap:5px;margin:12px 0 16px}
-.track i{flex:1;height:5px;border-radius:4px;background:#493439}
-.track .lit{background:#dc3d47}
+.track i{flex:1;height:5px;border-radius:4px;background:#283840}
+.track .lit{background:#b1514e}
 .route{gap:6px}
-.route button{font-size:14px;flex:1;background:#382a2e;color:var(--dim);gap:5px}
-.route button[aria-pressed=true],.actions button[aria-pressed=true],.primary{background:#a32232;color:#fff}
+.route button{font-size:14px;flex:1;background:#1d2c33;color:var(--dim);gap:5px}
+.route button[aria-pressed=true],.actions button[aria-pressed=true],.primary{background:#7f3936;color:#fff}
 .route .ico{width:17px}
 .route .lock{width:13px}
 .info{margin-top:16px}
@@ -63,25 +63,25 @@ h2{font-size:18px;letter-spacing:.5px}
 #rules{color:var(--teal);font-size:13px;min-height:26px}
 #rules .ico{width:14px}
 #mission{font-size:14px;color:var(--dim);margin-top:7px;min-height:45px;line-height:1.65}
-#message{font-size:14px;padding:10px 12px;background:#412022;color:#ffdfbb;border-radius:10px;margin-top:10px;line-height:1.6}
+#message{font-size:14px;padding:10px 12px;background:#2a2726;color:#ffdfbb;border-radius:10px;margin-top:10px;line-height:1.6}
 #message button{min-height:30px;margin-left:8px;padding:0 10px;background:#b13338;color:white;font-size:13px}
 .keys{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px}
 #digits,.actions,.coach{display:grid;gap:8px}
 #digits{grid-template-columns:repeat(3,1fr);flex:1}
-#digits button{min-height:52px;border:1px solid #4f373c;background:#2b2429;font:600 28px/1 "Segoe UI",sans-serif;color:var(--teal);border-radius:12px}
-#digits button.active{background:#7e292e;border-color:#ff6464}
+#digits button{min-height:52px;border:1px solid #31444b;background:#18262d;font:600 28px/1 "Segoe UI",sans-serif;color:var(--teal);border-radius:12px}
+#digits button.active{background:#723634;border-color:#c17970}
 #digits.pencil button{font-size:20px;text-decoration:underline}
 .actions{grid-template-columns:repeat(4,1fr);gap:4px}
-.actions button,.coach button{background:#3a282e;color:var(--teal);font-size:14px;min-height:44px}
+.actions button,.coach button{background:#1d2c33;color:var(--teal);font-size:14px;min-height:44px}
 .actions button{flex-direction:column;gap:4px;min-height:60px;font-size:13px}
 .coach{grid-template-columns:1fr 1.6fr}
-#hint{background:#a82130;color:white}
+#hint{background:#843e3b;color:white}
 .foot{font-size:13px;color:var(--dim);text-align:center}
 #saveWarning{color:#f28376;text-align:center;font-size:13px}
 dialog{width:min(420px,92vw);max-height:90svh;overflow:auto;border:0;border-radius:14px;color:var(--ink);background:var(--paper);padding:22px;box-shadow:0 20px 80px #000d}
 dialog::backdrop{background:#090309cd;backdrop-filter:blur(4px)}
 dialog p{font-size:14px;color:var(--dim);margin:12px 0}
-dialog button{font-size:14px;background:#452f34;padding:0 14px}
+dialog button{font-size:14px;background:#25363e;padding:0 14px}
 dialog .primary{width:100%;margin-top:14px}
 dialog .row{gap:6px;flex-wrap:wrap;margin-top:18px}
 dialog #reset{color:#f99983}
@@ -108,7 +108,7 @@ dialog #reset{color:#f99983}
  .keys{display:grid;grid-template-columns:1fr auto;gap:7px;background:none;border:none;padding:0}
  #digits{grid-column:1/-1;grid-template-columns:repeat(9,1fr);gap:4px}
  #digits button{min-height:48px;font-size:23px;background:var(--paper);border-radius:9px}
- .actions,.coach{gap:4px}.actions button,.coach button{background:#392b30;min-height:48px;gap:1px;font-size:12px;flex-direction:column}
+ .actions,.coach{gap:4px}.actions button,.coach button{background:#1a272f;min-height:48px;gap:1px;font-size:12px;flex-direction:column}
  .coach{grid-template-columns:48px 76px}.coach .ico,.actions .ico{width:18px;height:18px}
 }
 @media(max-width:370px){.tools button{padding:0 4px}.brand a{font-size:0;padding:0;border:none}.route button .lock{display:none}.route button{font-size:12px}.story{padding:7px}.coach{grid-template-columns:42px 64px}#digits{gap:2px}}
@@ -119,24 +119,18 @@ dialog #reset{color:#f99983}
  .keys{display:grid;grid-template-columns:1fr auto;gap:5px}#digits{grid-column:1/-1;grid-template-columns:repeat(9,1fr);gap:2px}#digits button{min-height:40px;font-size:19px}.actions,.coach{gap:3px}.actions button,.coach button{flex-direction:column;gap:1px;min-height:45px;font-size:12px}.coach{grid-template-columns:40px 65px}
 }
 
-body{background:radial-gradient(ellipse at 40% 0,#30151b 0,transparent 60%),#0e0c10;min-height:100svh}
-h1{color:#f8e7d9;text-shadow:1px 2px #81121a}
-.level{color:#f79482;border:1px solid #a13239;letter-spacing:3px;font:700 12px/1.6 sans-serif;padding:0 5px 0 8px;transform:rotate(-5deg);border-radius:3px}
-.atlas{outline:1px solid #693138}
 #clock{color:#e5c8bd;font:16px monospace}
 #records{margin-right:8px;color:#ffb295}
 #found{font:14px monospace}
-#digits button{color:#fff2df;border-radius:7px}
-.card{background:linear-gradient(150deg,#251d21,#19161a);box-shadow:0 4px 20px #0002}
-#hint{background:linear-gradient(120deg,#b82932,#8d152b)}
+
 .route button{font-weight:600;font-size:13px;white-space:nowrap;border-radius:6px;padding-inline:3px;gap:3px}
 .route span:empty{display:none}
-.status:before{content:"";height:20px;width:68px;order:1;opacity:.85;background:center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 22'%3E%3Cpath fill='none' stroke='%23f9444b' stroke-width='1.5' d='M0 12h13l3-4 5 9 5-14 4 18 4-9h14l4-3 2 4 4-11 5 18 4-8h13'/%3E%3C/svg%3E")}
+
 #progress{order:2}
 #mission{min-height:62px}
 #message{max-height:195px;overflow:auto;border-left:2px solid #e55859;border-radius:3px 9px 9px 3px;overscroll-behavior:contain}
 #legend{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:7px}
-#legend button{font-size:12px;min-height:27px;color:#e8cec4;background:#37282b;border:1px solid #4e3537;padding:0 7px;border-radius:6px;gap:4px}
+#legend button{font-size:12px;min-height:27px;color:#e8cec4;background:#1a272f;border:1px solid #394950;padding:0 7px;border-radius:6px;gap:4px}
 #legend .hot{background:#602734;border-color:#eb746a;color:white}
 #legend i{display:inline-block;width:12px;height:12px;border-radius:50%;color:white;font:700 12px/12px sans-serif}
 #legend .white{background:#fff;border:1px solid #433}
@@ -147,66 +141,129 @@ h1{color:#f8e7d9;text-shadow:1px 2px #81121a}
 #legend .arrow{width:18px}
 #legend .arrow:before{content:"○➝"}
 #legend .X:before{content:"X"}
-#map .beacon{animation:gleam 3s infinite}
+
 #records.ready{background:#9b1b27;color:white}
-#copy .chart{background:#342126;border:1px solid #583035;border-left:3px solid #b43e49;padding:9px 12px;border-radius:5px;margin:9px 0;color:#ecdaca;font-size:14px}
+#copy .chart{background:#19262d;border:1px solid #31444b;border-left:3px solid #b43e49;padding:9px 12px;border-radius:5px;margin:9px 0;color:#ecdaca;font-size:14px}
 .chart strong{color:#ffac92;display:block;letter-spacing:1px;margin-bottom:4px}
 #code{display:block;text-align:center;letter-spacing:10px;padding:10px 0 10px 10px;color:#ffd9b4;font:700 26px monospace;border:1px solid #a3323d;background:#171316;border-radius:6px;width:100%}
 #statusText{color:#ffa39a;min-height:20px}
 #caseHelp{width:100%;margin-top:8px;color:#ffd5af}
 #panel .primary{border:1px solid #773037}
 #confirm:not([hidden])+#close{background:none;border:none;color:#cca8a2;min-height:32px;margin-top:5px}
-#storyline{color:#eac3b2}
-@media(prefers-reduced-motion:reduce){#map .beacon{animation:none}}
-@media(max-width:970px){.route button{font-size:12px}.route .lock{width:11px}.status:before{width:44px}}
+
+@media(max-width:970px){.route button{font-size:12px}.route .lock{width:11px}}
 @media(max-width:760px){
- .level{display:none}
+
  #menu{font-size:0;gap:0}#records{margin:0 4px 0 0}#found{font-size:12px}#clock{font-size:13px}
  .story{grid-template-columns:1fr auto}
  .route button{font-size:13px}
  #mission{min-height:0}#message{max-height:104px}
  .info:has(#message:not([hidden])) #mission{display:none}
  #legend{margin-top:4px;gap:3px}#legend button{min-height:23px;font-size:12px;padding:0 5px}
- .status:before{display:none}
+
  #view{height:clamp(250px,min(108vw,calc(100svh - 381px)),510px)}
  .keys{background:none}
  .route .lock{display:none}
 }
 @media(max-width:425px){.brand a{padding-right:3px;font-size:0;gap:0;border:0}.brand{gap:3px}#found{font-size:11px}header button{padding:0 6px;gap:4px}}
 @media(max-width:370px){.route button{font-size:12px}.route{gap:2px}#clock .ico{display:none}.story{column-gap:4px}h1{font-size:18px}}
-@media(max-height:520px) and (orientation:landscape) and (min-width:610px){#view{height:calc(100svh - 92px)}#mission{min-height:0}.route .lock{display:none}.status:before{display:none}#legend button{min-height:21px}}
+@media(max-height:520px) and (orientation:landscape) and (min-width:610px){#view{height:calc(100svh - 92px)}#mission{min-height:0}.route .lock{display:none}#legend button{min-height:21px}}
+
+/* 夜班。画面固定宽高比，竖屏只裁切两侧空景。 */
+body{background:#06090e;min-height:100svh}
+header .controls{gap:8px}
+h1{font-weight:600;letter-spacing:.16em;color:#e2dacc}
+header button,.atlas,.card,.route button,#digits button,.actions button,.coach button,dialog,dialog button,#message,#legend button{border-radius:2px}
+header button{background:transparent;border-color:transparent}
+header button:is(:hover,:focus-visible){background:#152025}
+#clock,#records{margin:0;color:var(--dim)}
+#look{position:relative;border-color:#35474e;color:#e4d3b3}
+#look.changed:after{content:"";position:absolute;top:2px;right:2px;width:5px;height:5px;background:#f05b49;box-shadow:0 0 8px #ff4a2e}
+#ambience{color:var(--dim)}
+#ambience[aria-pressed=true]{color:#f5d49c}
+#ambience:after{content:"关";font-size:11px;color:#849499;border:1px solid #35454c;line-height:1.45;padding:0 4px}
+#ambience[aria-pressed=true]:after{content:"开";color:#f5d49c;border-color:#8d7953}
+.atlas{outline:1px solid #1d2b32}
+#view,.tools{background:#0b1219}
+#map{font-family:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+#map #peek{image-rendering:pixelated;cursor:pointer}
+#digits button{color:#e5dfd1}
+#station{text-align:center;min-height:calc(100svh - 108px);display:flex;flex-direction:column;justify-content:center;align-items:center}
+#shot{--shot-height:min(52vw,max(325px,calc(100svh - 270px)),620px);position:relative;overflow:hidden;width:100%;max-width:calc(var(--shot-height)*2.04);height:var(--shot-height);background:#05080d}
+#stage{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);height:100%;min-width:100%;aspect-ratio:352/192}
+#night{display:block;position:absolute;width:100%;height:auto;top:50%;transform:translateY(-50%);image-rendering:pixelated}
+#shot:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#06090e,transparent 14%,transparent 79%,#06090e),linear-gradient(90deg,#06090e,transparent 12%,transparent 88%,#06090e)}
+#stamp{position:absolute;top:5%;left:5%;z-index:1;color:#b4c1c0;font:13px/1.6 var(--serif);letter-spacing:.15em;text-align:left;text-shadow:0 1px 3px #000;pointer-events:none}
+#stamp time{display:block;font:18px/1.5 ui-monospace,monospace;letter-spacing:.12em;color:#e1dfd1}
+.prop{display:block;position:absolute;min-height:0;border-radius:0;transform:translate(-50%,-50%);background:none}
+.prop:focus-visible{outline:1px dashed #f9e2b3}
+@media(hover:hover){.prop:hover:after{content:attr(title);font-size:13px;color:#ebdfcb;position:absolute;left:50%;bottom:98%;transform:translateX(-50%);background:#05080df0;white-space:nowrap;padding:3px 9px}}
+#phone{left:34%;top:54%;width:12%;height:21%}
+#ledger{left:48%;top:53%;width:14%;height:25%}
+#door{left:66%;top:45%;width:17%;height:62%}
+#caption{margin:2px 0 18px;z-index:1}
+#line{font:18px/1.8 var(--serif);letter-spacing:.12em;min-height:2em;padding:0 12px;color:#eee5d9;text-wrap:balance}
+#openLog{font:16px/1.5 var(--serif);letter-spacing:.2em;margin:22px auto 0;min-height:46px;padding:0 24px 0 30px;color:#f5dfb8;border-radius:1px;background:#191a19;border:1px solid #867960;gap:15px}
+#openLog:after{content:"";border:5px solid transparent;border-right:0;border-left:6px solid currentColor}
+#openLog:is(:hover,:focus){background:#282720;border-color:#e8cc94}
+.observe{color:#89979c;font-size:12px;letter-spacing:.12em;margin-top:14px}
+@media(max-width:760px){
+ header .controls{gap:3px}
+ #station{min-height:calc(100svh - 76px)}
+ #shot{height:min(87vw,462px);width:100vw;max-width:800px}
+ #stamp{font-size:11px;top:0}
+ #stamp time{font-size:15px}
+ #caption{margin-top:24px}
+ #line{font-size:16px;letter-spacing:.07em;min-height:3.65em;max-width:340px}
+ #openLog{margin-top:18px}
+ h1{font-size:19px;letter-spacing:2px}
+ header button{padding:0 7px}
+}
+@media(max-width:490px){
+ #records .ico{display:none}#clock{padding:0 3px}#records{padding:0 3px}
+ .brand a{font-size:0;gap:0;padding:0;border:0;width:25px;min-height:36px}
+ .brand{gap:4px}header{gap:2px;padding:0}
+}
+@media(max-width:365px){h1{font-size:16px;letter-spacing:1px}header button{padding:0 5px}#found{display:none}}
+@media(max-height:520px) and (orientation:landscape){
+ #station{min-height:0}#shot{--shot-height:max(174px,calc(100svh - 130px));height:var(--shot-height);width:min(100%,var(--shot-height)*2)}
+ #caption{margin:6px 0 0;display:flex;align-items:center;gap:12px}
+ #line{font-size:14px;min-height:0}#openLog{margin:0;min-height:38px;font-size:14px;padding-inline:14px}
+ .observe{display:none}
+}
 </style>
 </head>
 <body>
 <main>
  <header>
-  <div class="brand"><a id="home" href="./" aria-label="返回留一格" data-icon="back">留一格</a><h1>血色病院</h1><span class="level">困难</span></div>
-  <div class="controls"><button id="clock" aria-label="暂停计时" data-icon="pause"><span id="timer">00:00</span></button><button id="records" data-icon="record">病历 <span id="found">0/4</span></button><button id="menu" aria-label="手册" data-icon="book">手册</button></div>
+  <div class="brand"><a id="home" href="./" aria-label="返回留一格" data-icon="back">留一格</a><h1>血色病院</h1></div>
+  <div class="controls"><button id="ambience" aria-pressed="false">雨声</button><button id="look" hidden>抬头</button><button hidden id="clock" aria-label="暂停计时" data-icon="pause"><span id="timer">00:00</span></button><button id="records" data-icon="record">病历 <span id="found">0/4</span></button><button id="menu" aria-label="手册" data-icon="book">手册</button></div>
  </header>
- <div class="game">
+ <section id="station" aria-label="夜班护士站" hidden>
+  <div id="shot">
+   <div id="stage">
+    <canvas id="night" width="352" height="192" role="img" aria-label="雨夜的护士站。窗边有一部电话，台灯下放着值班簿。十三号房门上亮着红灯。"></canvas>
+    <button class="prop" id="phone" aria-label="接听电话" title="接听电话"></button>
+    <button class="prop" id="ledger" aria-label="打开桌上的值班簿" title="打开值班簿"></button>
+    <button class="prop" id="door" aria-label="查看十三号房门" title="查看十三号房门"></button>
+   </div>
+   <div id="stamp"><time>00:13</time>夜班　／　护士站</div>
+  </div>
+  <div id="caption">
+   <p id="line" aria-live="polite"></p>
+   <button id="openLog">翻开值班簿</button>
+   <p class="observe">轻触画面里的电话或房门</p>
+  </div>
+ </section>
+ <div class="game" id="log" hidden>
   <section class="atlas" aria-label="血色病院地图">
    <div tabindex="0" role="application" id="view" aria-label="数独地图，拖动平移，滚轮或双指缩放，方向键移动">
     <svg id="map" xmlns="http://www.w3.org/2000/svg">
 
      <defs>
-      <radialGradient id="night" cx=".5" cy=".9" r=".7"><stop stop-color="#a52f32"/><stop offset=".48" stop-color="#69212a"/><stop offset="1" stop-color="#1b1018"/></radialGradient>
-      <linearGradient id="moon" x1="0" x2=".42" y1="0" y2="1"><stop stop-color="#ffb581"/><stop offset="1" stop-color="#ea3732"/></linearGradient>
-      <linearGradient id="wall" x2=".12" y2="1"><stop stop-color="#391b22"/><stop offset="1" stop-color="#0e0d13"/></linearGradient>
-      <linearGradient id="bleed" x2="0" y2="1"><stop stop-color="#520811"/><stop offset=".5" stop-color="#a31320"/><stop offset="1" stop-color="#d0252c"/></linearGradient>
-      <pattern id="veil" width="180" height="180" patternUnits="userSpaceOnUse">
-       <rect width="180" height="180" fill="url(#wall)"/>
-       <path d="M0 60H180M0 120H180M60 0V180M120 0V180" stroke="#b68a78" opacity=".14"/>
-       <path d="M0 0h180v180H0Z" fill="none" stroke="#955560" stroke-width="3"/>
-       <path d="M0 0l57 36-2 28 26 18m-26-18-26 14-8 28M163 0l-11 26 15 32-40 2-13 42-19 3m32-45 23 32M180 120l-21 6-17 31-20 4-20 19" fill="none" stroke="#070409" opacity=".45"/>
-      </pattern>
-      <g id="hand" fill="#a31723">
-       <path d="M-30-7Q-37-28-26-33L-8-31Q9-37 19-31L25-14Q34-25 45-24Q53-21 44-13L33-2Q25 4 19 19L10 31 2 30-11 34-25 22Z"/>
-       <path d="M-31-28L-42-58Q-44-66-38-66Q-33-66-31-58L-23-31ZM-21-34L-30-77Q-29-86-24-84Q-19-85-17-76L-12-34ZM-8-36L-12-85Q-11-94-5-93Q2-92 1-81L2-36ZM6-34L12-77Q16-84 20-81Q24-79 21-69L15-32Z"/>
-       <path d="M-14 23L-11 79L-8 23M6 24L10 54L11 23M-25 14L-24 38L-22 15"/><ellipse cx="-11" cy="81" rx="2.5" ry="5"/>
-       <path d="M-24-25l14 16 11 2-9 3 5 16M-14 17l12-4 6-12 16-11M-24-57l7 2M-10-68l11-1M10-53l10 2" stroke="#371221" stroke-width="2" opacity=".65" fill="none"/>
-      </g>
-      <g id="drop"><path d="M0-9C-2-5-7 0-7 4a7 7 0 0 0 14 0C7 0 2-5 0-9Z" fill="#a3071c" stroke="#fff0d6" stroke-width="1.5"/><path d="M-4 3q0 4 3 4" fill="none" stroke="#ff8771" stroke-width="1.6"/></g>
+      <path id="drop" fill="#ad2930" d="M-2 -11h4v4h2v4h2v3h2v7h-3v3h-10v-3h-3v-7h2v-3h2v-4h2z"/>
      </defs>
+
      <g id="sky"></g><g id="land"></g><g id="seals"></g><g id="tiles"></g>
     </svg>
    </div>
@@ -381,8 +438,6 @@ function light(state,p){
 }
 function won(state){return [...cells.values()].every(c=>number(c,state)===c.answer)}
 
-
-
 const $=id=>document.getElementById(id);
 const paths={
  back:'M15 5l-7 7 7 7',pause:'M8 5v14M16 5v14',book:'M12 6q-4-3-10-1v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',
@@ -430,80 +485,14 @@ const rect=(x,y,w,h,color,ex='')=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" heigh
 const line=(points,color,width,ex='')=>'<path d="'+points+'" fill="none" stroke="'+color+'" stroke-width="'+width+'" '+ex+'/>';
 
 function landscape(){
- let seed=1307;
- const r=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
- const dots=(x,y,n,size,hue)=>Array.from({length:n},()=>{
-   const t=6.28*r(),d=r()*size;
-   return '<circle cx="'+(x+d*Math.cos(t)).toFixed(1)+'" cy="'+(y+d*Math.sin(t)).toFixed(1)+'" r="'+(.35+3*r()**4).toFixed(2)+'" fill="'+hue+'" opacity="'+(.2+r()*.8).toFixed(2)+'"/>';
- }).join('');
- function tree(x,y,k){
-   let paths='';
-   function limb(x,y,a,len,n){
-     let u=x+Math.cos(a)*len,v=y+Math.sin(a)*len;
-     paths+=line('M'+x.toFixed(1)+' '+y.toFixed(1)+'L'+u.toFixed(1)+' '+v.toFixed(1),'#100c12',Math.max(.55,n*n*.23));
-     if(n>0){
-       limb(u,v,a+(r()-.5)*.65,len*.77,n-1);
-       limb(u,v,a+(r()<.5?1:-1)*(.3+r()*.83),len*.68,n-1);
-     }
-   }
-   limb(0,0,-1.6,37,6);
-   return '<g transform="translate('+x+' '+y+') scale('+k+')">'+paths+'</g>';
+ // 从值班簿上方仍能看见窗边。未解锁的区域只留下楼层轮廓。
+ $('sky').innerHTML='<image id="peek" x="345" y="-254" width="570" height="254" preserveAspectRatio="xMidYMid slice"/>';
+ let plan='';
+ for(const {x,y} of cells.values())if(x%3===0&&y%3===0){
+   plan+=rect(x*60+1,y*60+1,178,178,'#162229','stroke="#2b3d43" stroke-width="2"');
+   plan+=line('M'+(x*60+30)+' '+(y*60+150)+'l120 -120','#1d2d33',1.5);
  }
- let art=rect(-1900,-1850,5000,5100,'#180f16');
- art+=rect(-500,-570,2300,2400,'url(#night)')+rect(-500,-231,2300,300,'url(#night)');
- art+='<circle cx="474" cy="-108" r="62" fill="#d62f26" opacity=".12"/><circle cx="474" cy="-108" r="49" fill="url(#moon)"/>'+dots(474,-108,110,47,'#bf2a1b55');
- for(let j=0;j<42;j++){
-   const x=Math.round(180+r()*840),y=Math.round(r()*140-185);
-   art+='<path d="M'+x+' '+y+'l-53 2 36-6 62 1 29 6Z" fill="#180d15" opacity=".24"/>';
- }
- for(let j=0;j<21;j++){
-   const x=320+(j*113)%650,y=-48-(j*31)%61;
-   art+=rect(x,y,55,120,'#200e18','opacity=".65"')+rect(x+3,y-12,5,16,'#29111b');
- }
- function block(x,y,w,n,rows){
-   let b=rect(x,y,w,10-y,'url(#wall)','stroke="#100c11" stroke-width="2"')+rect(x-4,y-5,w+8,6,'#120b10')+rect(x,y+3,w,1,'#743338');
-   for(let i=0;i<n;i++)for(let j=0;j<rows;j++){
-     const a=x+7+i*(w-9)/n,z=y+10+18*j;
-     const color=r()<.19?(r()<.5?'#d6382a':'#84312c'):'#0b0a0d';
-     b+=rect(a,z,8,12,color)+rect(a,z+4,8,1,'#221118')+rect(a+4,z,1,12,'#221118');
-   }
-   return b;
- }
- art+=line('M380-103Q500-17 510-108T810-79T972-131M370-112Q480-39 510-110Q671-73 830-107','#140911',1.6);
- art+=block(451,-64,108,7,3)+block(703,-61,108,7,3)+block(510,-92,240,16,5);
- art+=rect(544,-108,17,12,'#140b12')+rect(728,-137,4,43,'#170c14')+line('M716-133h28m-22 9h20m-25 30l13-32 14 32','#1b1015',1.4);
- art+=block(577,-114,106,7,6)+rect(602,-139,56,143,'#190e15')+rect(598,-142,64,5,'#0e0b0e');
- art+='<g class="beacon"><circle cx="630" cy="-115" r="24" fill="#b71221" opacity=".2"/><path d="M613-115h34M630-132v34" stroke="#ff3c32" stroke-width="10"/><path d="M613-115h34M630-132v34" stroke="#ff9471" stroke-width="3"/></g>';
- art+=label(630,-79,'病 棟 13',12,'#c99a86','font-family="serif" font-weight="bold"')+
-      rect(612,-63,36,56,'#440e19')+rect(615,-60,30,51,'#91302c')+rect(616,-57,28,46,'#370b11')+
-      '<path d="M623-10l3-22-2-9q7-7 11 0l-1 4 4 5 2 22Z" fill="#0a090d"/><circle cx="630" cy="-46" r="5" fill="#100b10"/>'+rect(587,-70,86,4,'#0e0a0f');
- for(const [x,y,k] of [[306,3,1.12],[381,6,.99],[430,2,.55],[799,3,.78],[895,5,1.3],[951,6,.65]])art+=tree(x,y,k);
- for(let j=0;j<19;j++){
-   const x=320+Math.floor(r()*640),y=-170+Math.floor(r()*122);
-   if(x<570||x>720)art+='<path d="M'+x+' '+y+'q4-2 8 2 3-6 8-6-4 3-7 9Z" fill="#130b12"/>';
- }
- for(let j=0;j<360;j++){
-   const x=Math.round(285+r()*690),y=Math.round(r()*200-206);
-   art+=line('M'+x+' '+y+'l-2 8','#f3d0b4',.55,'opacity=".14"');
- }
- art+=rect(310,-11,640,11,'#11090e')+line('M0-20H594M665-20H1260','#10070d',3);
- for(let j=0;j<73;j++)if(j<33||j>39)art+=line('M'+(270+j*10)+' -27v26','#10070d',2);
- for(const [x,y] of [[180,160],[1080,160],[180,1090],[1080,1090]]){
-   art+=dots(x,y,125,112,'#951422')+'<use href="#hand" transform="translate('+x+' '+y+') rotate(-25) scale(1.2)" opacity=".85"/>';
- }
- $('sky').innerHTML=art;
- let land='';
- for(const c of cells.values())if(c.y%3===0&&c.x%3===0){
-   const x=c.x*60,y=c.y*60;
-   land+=rect(x,y,180,180,'url(#veil)')+dots(x+30+r()*130,y+20+r()*100,50,48,'#8b1321');
-   for(let t=0;t<10;t++){
-     const u=Math.floor(x+6+r()*159),h=Math.floor(4+82*r()**2),w=Math.floor(2+r()*6);
-     land+='<path d="M'+u+' '+y+'q'+w+' 4 '+w+' '+h+'q2 8 4 0V'+(y+11)+'q1-10 7-11Z" fill="url(#bleed)" opacity=".85"/>';
-   }
-   if((c.x+c.y)%9===0||c.x===6&&c.y===3)land+='<use href="#hand" transform="translate('+(x+95)+' '+(y+92)+') rotate('+(r()*60-30)+') scale(.8)" opacity=".8"/>';
- }
- for(const a of areas)land+=rect(a.x*60-3,a.y*60-3,546,546,'none','stroke="#c66854" stroke-width="3"');
- $('land').innerHTML=land;
+ $('land').innerHTML=plan;
 }
 
 function outline(a,g){
@@ -541,9 +530,10 @@ function outline(a,g){
 
 function draw(){
  let base='',grid='',marks='',top='',fog='';
- $('seals').innerHTML=rect(544,544,172,172,'#160e14','rx="20"')+
-   '<path d="M554 618Q630 535 706 618Q630 701 554 618Z" fill="#dfac8e"/><circle cx="630" cy="618" r="35" fill="#ad1b26"/><circle cx="630" cy="618" r="20" fill="#120911"/><circle cx="639" cy="609" r="6" fill="#ffdfc8"/>'+
-   label(630,692,s.escaped?'已逃离':'病历 '+charts.filter(t=>lit(t.k)).length+' / 4',23,'#f6bc99');
+ $('seals').innerHTML=rect(544,544,172,172,'#142127','stroke="#586765" stroke-width="2"')+
+   '<path fill="#cfb484" d="M598 582h24v7h40v8h-64zm0 19h64v33h-64z"/>'+
+   label(630,680,s.escaped?'已逃离':'病历 '+phase+' / 4',23,'#deceaf');
+
  const sel=cells.get(s.sel),same=value(sel),rel=new Set();
  for(const {n,i} of sel.links)if(zoneOpen(n))peers[i].forEach(j=>rel.add(areas[n].ids[j]));
  const manual=focus.length>0||target!==-1;
@@ -552,18 +542,18 @@ function draw(){
    if(!visible(c)){
      if(x%3===0&&y%3===0){
        const name=({'9-3':'急诊走廊','0-6':'血库','18-6':'手术室','9-15':'13 号柜','9-18':'太平间'})[x+'-'+y];
-       if(name)fog+=rect(X+18,Y+62,144,56,'#1c0d14','rx="4" stroke="#873236" stroke-width="2"')+label(X+90,Y+99,name,24,'#f3c5a2','letter-spacing="2"');
+       if(name)fog+=rect(X+18,Y+62,144,56,'#132026','rx="4" stroke="#465c61" stroke-width="2"')+label(X+90,Y+99,name,24,'#b7c9c8','letter-spacing="2"');
      }
      continue;
    }
    const num=value(c),k=keys.get(p),marked=k!==undefined,shared=c.links.length>1;
    const chosen=manual?target===p:p===s.sel;
-   let fill=shared?'#c6d8d5':'#f6ebda';
-   if(manual?focus.includes(p):rel.has(p))fill=manual?'#ffdb80':shared?'#abc9c5':'#ebd7c4';
+   let fill=shared?'#c6d8d5':'#e4e0d1';
+   if(manual?focus.includes(p):rel.has(p))fill=manual?'#ffdb80':shared?'#abc9c5':'#d7cbb5';
    if(!manual&&same&&num===same)fill='#e6b9b0';
-   if(marked&&!lit(k)&&!manual)fill='#ffb19b';
+   if(marked&&!lit(k)&&!manual)fill='#e8aa92';
    if(chosen)fill=manual?'#ffac6b':'#fac784';
-   base+=rect(X,Y,60,60,fill,'stroke="#998478" stroke-width="1.2"');
+   base+=rect(X,Y,60,60,fill,'stroke="#8e887d" stroke-width="1.2"');
    if(x%3===0&&y%3===0)grid+=rect(X,Y,180,180,'none','stroke="'+(shared?'#36555c':'#2c1a1a')+'" stroke-width="4"');
    if(chosen)grid+=rect(X+2,Y+2,56,56,'none','stroke="#a81426" stroke-width="4.5"');
    if(marked){
@@ -584,7 +574,6 @@ function draw(){
  view.setAttribute('aria-label',areas[pos.n].name+'，'+cellName(pos.i)+(same?'，数字 '+same:'，空格')+(sel.given?'，已知数':'')+(keys.has(sel.p)?'，血印格':'')+'。方向键移动，数字键填数。');
 }
 
-
 // 地图坐标独立于屏幕尺寸。缩放时，手指或鼠标下的点保持不动。
 let camera={x:630,y:90,k:1,mode:'region'};
 const size=()=>[view.clientWidth||1,view.clientHeight||1];
@@ -597,6 +586,7 @@ function project(){
  const W=w/a.k,H=h/a.k;
  a.x=clamp(a.x,Math.min(W*.26,630),Math.max(1260-W*.26,630));
  a.y=clamp(a.y,Math.min(H*.08,630),Math.max(1260-H*.22,630));
+ $('peek').style.display=a.mode==='all'||a.mode==='region'?'none':'';
  map.setAttribute('viewBox',[a.x-W/2,a.y-H/2,W,H].join(' '));
  $('zoom').textContent=Math.round(a.k/scale()*100)+'%';
  $('minus').disabled=a.k<=minScale()+.0001;
@@ -605,7 +595,7 @@ function project(){
 function fit(mode='region'){
  const a=areas[s.zone];
  if(mode==='all')camera={x:630,y:630,k:minScale(),mode};
- else if(mode==='start')camera={x:630,y:88,k:scale(),mode};
+ else if(mode==='start')camera={x:630,y:56,k:scale(),mode};
  else if(mode==='point'){
    const [x,y]=center(s.sel);camera={x,y,k:scale()*1.64,mode};
  }else camera={x:60*a.x+270,y:60*a.y+270,k:scale(),mode:'region'};
@@ -632,7 +622,7 @@ $('all').onclick=()=>fit('all');
 $('locate').onclick=()=>fit(lit(0)?'region':'start');
 $('minus').onclick=()=>zoomCenter(.8);
 $('plus').onclick=()=>zoomCenter(1.25);
-new ResizeObserver(()=>camera.mode==='free'?project():fit(camera.mode)).observe(view);
+new ResizeObserver(()=>{if(view.clientWidth)camera.mode==='free'?project():fit(camera.mode)}).observe(view);
 const fingers=new Map();
 let start=null,drag=false;
 function gesture(){
@@ -657,6 +647,7 @@ view.onpointermove=e=>{
 view.onpointerup=e=>{
  if(!fingers.delete(e.pointerId)||drag||fingers.size)return;
  const point=world(e.clientX,e.clientY),[x,y]=point.map(t=>Math.floor(t/60));
+ if(point[1]>=-254&&y<0&&point[0]>=345&&point[0]<=915&&$('peek').style.display!=='none'){$('look').click();return}
  if(x<0||x>=21||y<0||y>=21)return;
  const c=cells.get(id(x,y));
  if(!c){if(x>=9&&x<12&&y>=9&&y<12)journal();return}
@@ -669,43 +660,45 @@ view.onpointerup=e=>{
  if(camera.k<scale()*.76)fit();
 };
 view.onpointercancel=view.onlostpointercapture=e=>{if(fingers.delete(e.pointerId))drag=true};
+// 阻止拖动地图时产生页面惯性滚动，避免浏览器吞掉紧跟着的轻触。
+view.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
 view.oncontextmenu=e=>e.preventDefault();
 view.addEventListener('wheel',e=>{
  e.preventDefault();zoomAt(camera.k*Math.exp(-clamp(e.deltaY,-200,200)*.002),e.clientX,e.clientY);
 },{passive:false});
 
-
 const charts=[
- {k:1,name:'急诊登记',time:'02:19',note:'送来时已经没有脉搏。腕带上写着你的名字。'},
- {k:6,name:'血库交接',time:'00:13',note:'共发出四袋血。空袋被挂回去了，里面还有东西在动。'},
- {k:9,name:'手术记录',time:'03:03',note:'关掉监护仪后，心跳声从器械盘里传出。'},
- {k:12,name:'冷柜签收',time:'01:47',note:'第十三号柜从里面推开了。尸袋里只剩一把生锈的钥匙。'}
+ {k:1,name:'急诊登记',time:'02:19',note:'十三床。病人要求把电话移到床头。'},
+ {k:6,name:'血库交接',time:'00:13',note:'来取血的人坐着轮椅。她穿着我的值班服。'},
+ {k:9,name:'手术记录',time:'03:03',note:'手术取消。病人说她得回护士站接电话。'},
+ {k:12,name:'冷柜签收',time:'01:47',note:'签收人那一栏，是我的笔迹。'}
 ];
 const prizes=[
- '走廊深处传来轮子碾过碎骨的声音。第二道血印出现了。',
- '找到了第一份病历。急诊两侧的门同时渗出血来。',
- '血库门已开。墙上全是拖向冷柜的血手印。',
- '手术室已开。手术灯下，针和线正自己缝合。',
- '血袋开始一滴一滴地倒流。中间两宫已开放。',
- '冷库解冻，沿着地上的血迹找最后一枚血印。',
- '拿到血库交接单。另一份通行记录藏在手术室。',
- '监护仪响了一声。一道缝合线爬上了玻璃。',
- '器械盘自行滑出，最后一枚血印露出来了。',
- '拿到手术记录。另一份通行记录藏在血库。',
- '最底排冷柜打开了。每张尸签都写着同一个名字。',
- '13 号柜的封条裂开了。最后一张纸在正中央。',
+ '走廊里响起了轮子声。还有一枚血印。',
+ '找到了急诊登记。两侧的门开了。抬头看看。',
+ '血库的门开了。里面很冷。',
+ '手术室的门开了。灯还亮着。',
+ '玻璃上起了一层雾。中间两宫已开放。',
+ '地上有一道水痕，一直通向最后一枚血印。',
+ '拿到血库交接单。另一份记录在手术室。',
+ '监护仪响了一声。隔壁有人关掉了它。',
+ '器械盘下压着最后一枚血印。',
+ '拿到手术记录。另一份记录在血库。',
+ '最底排冷柜打开了。只有十三号柜上了锁。',
+ '十三号柜的封条裂开了。最后一张纸在正中央。',
  '四份病历齐了。补齐四区的数字，去出口输入密码。'
 ];
+
 function mission(){
  const n=s.zone;
- if(s.escaped)return ['天亮了 · 已逃离','病院在身后熄了灯。口袋里多了一张明晚的挂号单。'];
+ if(s.escaped)return ['天亮了 · 已逃离','天亮了。十三号房的呼叫灯，还亮着。'];
  if(won(s))return ['最后一道门','点「病历」，用四份记录上的血字打开密码锁。'];
- if(!lit(0))return ['急诊 · 血字求救','白点两边差 1，黑点两边成 2 倍，X 两边和为 10。填对血滴格，解除封锁。'];
+ if(!lit(0))return ['急诊 · 夜班','白点两边差 1，黑点两边成 2 倍，X 两边和为 10。填对血滴格，解除封锁。'];
  if(n===1)return ['血库 · '+(lit(6)?'已取交接单':'逆流'),'虚线笼内无重复，数字和见左上角。红线相邻两数之差至少为 5。'];
  if(n===2)return ['手术室 · '+(lit(9)?'已取记录':'缝合'),'紫线上的数连续且不重复，顺序不限。圆圈数字等于箭身数字之和。'];
  if(n===3)return ['太平间 · '+(lit(12)?'最后的出口':lit(11)?'13 号柜':'混合规则'),'七种规则同时生效。点格子查看对应图例，点图例看例子。每条线单独判断。'];
  if(!lit(1))return ['急诊 · 无人走廊','找出第二枚血印。只有标出黑点、白点和 X 的地方才有附加限制。'];
- if(!lit(2)||!lit(3))return ['急诊 · 失血','左下角通往血库，右下角通往手术室。青灰色交界宫由两区共用。'];
+ if(!lit(2)||!lit(3))return ['急诊 · 岔路','左下角通往血库，右下角通往手术室。青灰色交界宫由两区共用。'];
  if(!zoneOpen(3))return ['急诊 · 交接记录','分别找到血库和手术室的病历，才能打开太平间。'];
  return ['急诊 · 出口上锁','太平间已经开放。补齐四区的数字，查阅病历开启出口。'];
 }
@@ -774,6 +767,7 @@ $('route').querySelectorAll('button').forEach((b,n)=>b.onclick=()=>visit(n));
 $('digits').innerHTML=D.map(d=>'<button data-d="'+d+'">'+d+'</button>').join('');
 $('digits').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>enter(i+1));
 function render(){
+ updateRoom();
  const final=won(s),sel=cells.get(s.sel),done=Object.keys(s.values).length;
  const [title,desc]=mission();$('title').textContent=title;$('mission').textContent=desc;
  $('lamps').querySelector('span').textContent=s.lights.filter(Boolean).length+' / 13 血印';
@@ -824,7 +818,7 @@ function afterMove(p){
  light(s,p);
  if(!before&&lit(k)){
    const both=lit(6)&&lit(9)&&(k===6||k===9);
-   say(both?'两道门锁同时弹开。太平间传来手指抓挠铁皮的声音。':prizes[k],
+   say(both?'两道门锁同时弹开。太平间的电话响了。':prizes[k],
       both?3:k===2?1:k===3?2:k===6?zoneOpen(2)?2:0:k===9?zoneOpen(1)?1:0:undefined);
    if(k===0)fit();
  }
@@ -917,7 +911,7 @@ function help(){
 }
 $('hint').onclick=help;$('check').onclick=check;
 document.addEventListener('keydown',e=>{
- if(panel.open||e.altKey)return;
+ if(panel.open||watching||e.altKey||e.key===' '&&e.target.tagName==='BUTTON')return;
  const key=e.key.toLowerCase();
  if(e.ctrlKey||e.metaKey){
    if(key==='z'||key==='y'){e.preventDefault();undo(key==='y'||e.shiftKey)}
@@ -944,7 +938,6 @@ document.addEventListener('keydown',e=>{
  e.preventDefault();
 });
 
-
 let started=null;
 const elapsed=()=>s.elapsed+(started===null?0:Math.max(0,performance.now()-started));
 function timeText(ms){
@@ -953,7 +946,7 @@ function timeText(ms){
 }
 function displayTime(){$('timer').textContent=timeText(elapsed())}
 function stopClock(){s.elapsed=elapsed();started=null;displayTime()}
-function resume(){if(!document.hidden&&!panel.open&&!won(s)&&started===null)started=performance.now()}
+function resume(){if(!watching&&!document.hidden&&!panel.open&&!won(s)&&started===null)started=performance.now()}
 function packet(){return JSON.stringify({format:saveKey,game:{...s,elapsed:Math.floor(elapsed())}})}
 function save(){
  try{localStorage.setItem(saveKey,packet());$('saveWarning').hidden=true}catch{$('saveWarning').hidden=false}
@@ -999,19 +992,20 @@ function show(title,lines,menu=false,action=null,caption='确认'){
  $('copy').replaceChildren(...lines.map(t=>{const p=document.createElement('p');p.textContent=t;return p}));
  $('files').hidden=!menu;$('confirm').hidden=!action;
  $('confirm').textContent=caption;$('confirm').onclick=action;
- $('close').textContent=action?'取消':'回到地图';
+ $('close').textContent=action?'取消':watching?'回到护士站':'回到地图';
  if(!panel.open)panel.showModal();
+ nightMotion();soundLevel();
 }
 function install(data){
- s=data;pencil=false;clearHint();render();fit(won(s)?'all':lit(0)?'region':'start');save();panel.close();
+ s=data;pencil=false;clearHint();startShift();save();panel.close();
 }
 $('close').onclick=()=>panel.close();
-panel.onclose=resume;
+panel.onclose=()=>{resume();nightMotion();soundLevel()};
 $('clock').onclick=()=>show(won(s)?'已完成':'探索已暂停',['累计用时 '+timeText(elapsed())+'。']);
 
 $('rules').onclick=()=>show(areas[s.zone].name+' · 区域规则',[baseRule,...regionKinds[s.zone].map(k=>titles[k]+'　'+rules[k]),'行列从本区左上角开始计数，封锁中的格子也算在内。点图例能查看对应的格子。']);
 function ending(){
- show('天亮了 · 已逃离',['锁舌弹开。你走出医院，身后响起接诊铃。','门外的失踪告示上印着你的照片。日期是明天。','你解开了 13 枚血印，找齐 4 份病历，完成全部 288 格。数独用时 '+timeText(s.elapsed)+'。']);
+ show('天亮了 · 已逃离',['锁舌弹开。你走出医院，身后响起电话铃。','你接起了口袋里的手机。「护士，麻烦把轮椅推回来。」','你解开了 13 枚血印，找齐 4 份病历，完成全部 288 格。数独用时 '+timeText(s.elapsed)+'。']);
 }
 function journal(){
  if(s.escaped){ending();return}
@@ -1044,7 +1038,8 @@ function journal(){
 }
 $('records').onclick=journal;
 $('menu').onclick=()=>show('血色病院 · 值班手册',[
- '凌晨，医院的门从外面反锁了。找到四份病历，解开所有空格，去档案室核对出口密码。',
+ '十三床昨晚已经撤了。今晚，呼叫灯又亮了。翻开值班簿，找齐四份病历，解开所有空格，去档案室核对出口密码。',
+ '点「抬头」回到护士站，计时会暂停。找到病历后，留意房间里的变化。点电话和房门可以调查，再点桌上的值班簿回到刚才的位置。',
  baseRule,'填对血滴格能打开新区域，写笔记不会解锁。撤销或擦除数字会保留已解除的封锁。急诊通往两翼，取回两翼的病历才能进入太平间。',
  '点规则图例可查看例子。连续按「我卡住了」依次看技巧、范围和这一步的推导。查错时定位仍有影响的错误。',
  '单指或鼠标拖动，双指或滚轮缩放。「全图」看路线，点区域名定位。键盘可用方向键、数字键、N 笔记、H 提示、空格定位和 F 全图。',
@@ -1065,11 +1060,283 @@ $('file').onchange=async e=>{
    show('读取血色病院存档？',['已填 '+Object.keys(data.values).length+' 格，解除 '+data.lights.filter(Boolean).length+' 枚血印，用时 '+timeText(data.elapsed)+'。读取会替换本机的血色病院进度。'],false,()=>install(data),'读取存档');
  }catch{show('无法读取',['请使用从血色病院导出的完整 JSON 文件。原进度已保留。'])}
 };
-document.addEventListener('visibilitychange',()=>{if(document.hidden){stopClock();save()}else resume()});
+// 护士站用固定的低分辨率画布逐像素绘制。背景只在病历变化时重画。
+const room=$('station'),W=352,H=192,canvas=$('night'),scene=canvas.getContext('2d');
+const layer=document.createElement('canvas');layer.width=W;layer.height=H;
+let ctx=layer.getContext('2d'),seed=0;
+const K='#090d13',ink='#10151c',blue='#26343e',edge='#546269',brass='#a6956c',cream='#ffe8ae';
+const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+const rectPx=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
+function strokePx(x,y,u,v,c,w=1){
+ const n=Math.max(1,Math.abs(u-x),Math.abs(v-y));
+ for(let i=0;i<=n;i++)rectPx(x+(u-x)*i/n,y+(v-y)*i/n,w,w,c);
+}
+function oval(x,y,w,h,c){
+ for(let j=-h;j<=h;j++){
+   const a=Math.round(w*Math.sqrt(1-j*j/(h*h)));
+   rectPx(x-a,y+j,2*a+1,1,c);
+ }
+}
+function glow(x,y,r,rgb,alpha,stretch=1){
+ ctx.save();ctx.translate(x,y);ctx.scale(1,stretch);
+ const g=ctx.createRadialGradient(0,0,0,0,0,r);
+ for(const [at,f] of [[0,1],[.28,.59],[.64,.19],[1,0]])g.addColorStop(at,'rgba('+rgb+','+(alpha*f)+')');
+ ctx.fillStyle=g;ctx.fillRect(-r,-r,2*r,2*r);ctx.restore();
+}
+function frame(x,y,w,h,c,e=K,b=1){
+ rectPx(x,y,w,h,e);rectPx(x+b,y+b,w-2*b,h-2*b,c);
+}
+function sprite(x,y,rows,palette){
+ rows.forEach((r,j)=>{for(let i=0;i<r.length;i++)if(palette[r[i]])rectPx(x+i,y+j,1,1,palette[r[i]])});
+}
+function numeral(x,y,d,c,sz=1){
+ const codes=['75557','26227','71747','71717','55711','74717','74757','71111','75757','75717'];
+ [...codes[d]].forEach((t,i)=>{for(let j=0;j<3;j++)if((+t)&(4>>j))rectPx(x+j*sz,y+i*sz,sz,sz,c)});
+}
+function paperNotice(x,y,w,h){
+ rectPx(x+2,y+2,w,h,'#080b1177');rectPx(x,y,w,h,'#a59f83');
+ rectPx(x+2,y+3,w-4,1,'#775344');
+ for(let k=6;k<h-2;k+=2)rectPx(x+2,y+k,Math.floor((.4+random()*.44)*w),1,'#716d5c96');
+ rectPx(x+Math.floor(w/2),y-1,2,2,'#735845');
+}
+function chair(x,y,facing){
+ const dir=facing?-1:1;
+ ctx.save();ctx.translate(x,y);ctx.scale(dir,1);
+ oval(0,1,22,3,'#05080ab3');
+ rectPx(-6,-27,14,15,K);rectPx(-5,-26,12,12,'#26313a');rectPx(-5,-24,10,1,'#485158');
+ rectPx(-10,-16,19,3,'#090d12');rectPx(-9,-16,12,1,'#505457');
+ for(let k=-1;k<=1;k+=2){
+   strokePx(k*7,-29,k*6,-10,edge);rectPx(k*7,-30,5,2,ink);
+   rectPx(k*7,-30,3,1,'#798080');
+ }
+ oval(6,-10,10,10,K);oval(6,-10,8,8,'#616f72');oval(6,-10,7,7,'#141c22');
+ for(const [dx,dy] of [[0,7],[7,0],[5,5],[-5,5]])strokePx(6-dx,-10-dy,6+dx,-10+dy,'#3a464e');
+ oval(6,-10,2,2,K);rectPx(6,-10,1,1,'#c9c4a6');
+ strokePx(-10,-14,-13,-4,'#657179',2);rectPx(-17,-5,8,2,ink);
+ oval(-11,-2,2,2,K);rectPx(-11,-2,1,1,edge);rectPx(-10,-21,14,2,ink);rectPx(-9,-21,12,1,'#4a5359');
+ ctx.restore();
+}
+function paintNight(n){
+ ctx=layer.getContext('2d');seed=1703;ctx.imageSmoothingEnabled=false;
+ rectPx(0,0,W,H,'#060a10');
+ // 墙、灯管、老楼的管道。
+ rectPx(0,18,W,129,'#3a4547');rectPx(0,96,W,47,'#253e3e');
+ for(let y=21;y<144;y+=9)for(let x=-((y/9|0)%2)*18;x<W;x+=36){
+   rectPx(x,y,35,8,random()>.5?'#f1ebc707':'#000d180a');
+   strokePx(x,y+8,x+35,y+8,'#09141a3c');rectPx(x+35,y,1,8,'#0e171f3b');
+ }
+ for(let i=0;i<480;i++)rectPx(random()*W,24+random()*118,1,Math.floor(random()*4)+1,'#09172119');
+ rectPx(0,18,W,5,'#0f151c');rectPx(0,25,W,1,'#172529');
+ for(const y of [95,119,139]){rectPx(0,y,W,4,'#141e22');rectPx(0,y,W,1,'#53605c')}
+ for(const x of [28,82,201,306]){
+   rectPx(x,23,3,117,'#192426');rectPx(x,23,1,117,'#485454');
+   for(let y=29;y<140;y+=32)rectPx(x-1,y,5,2,'#11191e');
+ }
+ rectPx(0,143,W,49,'#19252d');
+ for(let i=0;i<120;i++)rectPx(24+random()*300,145+random()*42,3+random()*32,1,random()>.5?'#62767a13':'#0203111e');
+ for(const y of [148,157,172])rectPx(0,y,W,1,'#0c141a');
+ for(let x=-20;x<W+35;x+=34)strokePx(x,143,x+(x-176)*.35,191,'#090e16');
+ for(let i=0;i<42;i++)rectPx(90+random()*52,144+random()*30,random()*34,1,'#7598a41c');
+ // 夜窗外层，有远楼、天线和电线。
+ frame(87,39,79,57,blue,K,3);frame(91,42,71,51,'#263e51','#6c7675');
+ rectPx(92,43,69,49,'#29404f');
+ for(let i=0;i<6;i++)rectPx(92,43+i*7,69,7,'rgba(111,169,180,'+(i*.041)+')');
+ for(let i=0;i<19;i++){
+   const x=92+Math.floor(random()*61),y=64+Math.floor(random()*19);
+   rectPx(x,y,8,92-y,'#1d303f');
+   if(i%3===0)rectPx(x+3,y-4,1,6,blue);
+   for(let yy=y+2;yy<88;yy+=4)if(random()>.46)rectPx(x+2,yy,2,2,random()>.7?'#c8b585':'#476979');
+ }
+ rectPx(106,46,2,46,ink);rectPx(99,51,17,2,ink);rectPx(101,49,1,3,ink);rectPx(113,49,1,3,ink);
+ for(let i=0;i<69;i++){const x=i+92;rectPx(x,50+Math.sin((x-106)/29)*8+(x-106)*.15,1,1,'#17232c');rectPx(x,57+Math.sin((x-107)/29)*8,1,1,'#17232c')}
+ for(let j=0;j<74;j++)rectPx(92+random()*68,43+random()*45,1,1+random()*3,'#bcd9e521');
+ rectPx(124,41,4,52,'#0b161c');rectPx(128,42,1,51,'#78878a');
+ rectPx(91,68,72,3,'#0c1b20');rectPx(91,71,70,1,'#54666d');
+ rectPx(84,94,85,4,'#0b1619');rectPx(85,94,83,1,'#7c8580');
+ for(let j=0;j<7;j++){rectPx(91+j*10,37,7,1,'#4e595b');rectPx(91+j*10,38,1,4,'#141922')}
+ strokePx(70,26,78,41,'#192126');strokePx(78,41,72,44,'#1b2326');strokePx(72,44,76,52,'#161f22');
+ // 储物柜、药瓶、搁架。
+ frame(27,53,45,93,blue,ink,2);
+ for(let i=0;i<2;i++){
+   frame(30+i*20,57,19,42,'#16212b','#495861');
+   for(let j=0;j<3;j++){
+     for(let k=0;k<2;k++){
+       const x=33+i*20+k*7,y=62+j*12;
+       rectPx(x,y,5,8,k?'#464949':'#777975');rectPx(x+1,y-2,3,2,'#25323a');rectPx(x,y+3,5,3,'#878271');
+     }
+     rectPx(30+i*20,70+j*12,18,1,edge);
+   }
+   frame(30+i*20,102,19,39,'#314248',ink);rectPx(36+i*20,108,7,2,'#0c151c');
+ }
+ for(let i=0;i<5;i++){rectPx(32+i*6,43-i%2*3,5,10+i%2*3,['#4e564c','#33464e','#67564b'][i%3]);rectPx(33+i*6,48,3,2,'#8b8270')}
+ // 病房门。门缝、门牌和窗玻璃都是实际像素。
+ frame(206,40,50,105,'#4d554e','#0a1217',3);rectPx(209,43,44,101,'#070b10');
+ const gap=n===2?5:n>=3?12:1;
+ frame(209,43,44-gap,100,'#394944','#152126',2);rectPx(211,45,40-gap,1,'#687168');
+ frame(216,52,29-gap,32,n===0?'#364949':n===1?'#546366':'#1d2a30','#162126',3);
+ for(let i=220;i<242-gap;i+=4)rectPx(i,55,1,26,'#92a29b25');
+ for(let j=57;j<=80;j+=5)rectPx(219,j,23-gap,1,'#81969222');
+ rectPx(214,101,34-gap,2,'#162126');frame(214,107,34-gap,31,'#33413f','#29332d');
+ rectPx(245-gap,88,4,10,ink);rectPx(240-gap,90,8,2,'#998e70');rectPx(240-gap,90,8,1,'#c1b591');
+ rectPx(211,142,41-gap,1,n>0?'#b8b699':'#637470');
+ frame(257,56,14,11,'#b2b19b','#2f312c');numeral(260,59,1,ink);numeral(265,59,3,ink);
+ frame(225,31,12,8,'#55292a',ink);rectPx(227,32,8,5,'#a8322b');
+ if(n>=3){
+   rectPx(245,82,5,2,'#8a8275');rectPx(244,84,4,1,'#716b64');rectPx(243,87,5,1,'#a2937d');
+ }
+ frame(285,57,36,39,'#53493b',ink,2);paperNotice(288,60,13,22);paperNotice(305,64,11,19);paperNotice(294,72,14,19);
+ frame(271,122,51,25,'#1e282b',K,2);
+ for(const j of [125,135]){frame(274,j,45,8,'#354244',ink);rectPx(291,j+2,10,2,'#162328')}
+ frame(280,113,30,10,'#675c48','#171a1e');rectPx(277,111,37,3,ink);
+ // 护士站墙上的停钟和公告。
+ oval(183,50,11,11,ink);oval(183,50,9,9,'#acae9a');oval(183,50,8,8,'#c7c0a3');
+ for(let i=0;i<12;i++)rectPx(183+Math.sin(i*Math.PI/6)*7,50-Math.cos(i*Math.PI/6)*7,1,1,'#534b44');
+ strokePx(183,50,182,46,ink);strokePx(183,50,189,49,ink);
+ paperNotice(174,69,16,21);paperNotice(186,77,10,15);
+ // 阴影先于灯光，再用局部高光勾画道具。
+ rectPx(0,0,W,H,'rgba(3,8,15,'+((n===2||n===4) ? .4 : .19)+')');
+ for(const x of [49,166,296]){
+   frame(x-25,22,50,6,'#333a3b',K);rectPx(x-21,25,42,2,x===166&&n!==2?'#a6b5a9':'#3e4949');
+ }
+ glow(117,72,78,'124,170,189',.16,1.4);
+ if(n!==2)glow(166,26,71,'136,174,169',.16,1.5);
+ if(n===0)chair(264,149,false);
+ if(n===2)chair(202,153,true);
+ if(n===4)chair(152,151,false);
+ // 桌子、老式电话、台灯和封面夹着书签的值班簿。
+ oval(143,153,65,5,'#080d1599');frame(84,111,114,8,'#4f4136',K,2);
+ rectPx(85,112,112,1,'#b19068');rectPx(87,115,107,1,'#292427');
+ for(const x of [89,187]){frame(x,119,6,36,'#392f29',K);rectPx(x+1,120,1,26,'#6c5945')}
+ frame(92,119,26,30,'#292625',K);
+ for(let j=121;j<149;j+=9){frame(94,j,22,8,'#473a31','#14191a');rectPx(101,j+2,7,2,'#191717')}
+ frame(120,119,66,7,'#403632',K);rectPx(146,121,12,2,'#120f12');
+ // 台灯的暖光，留出大片未照亮的墙面。
+ if(n!==4){
+   glow(157,104,55,'252,180,96',.5,.96);
+   for(let j=0;j<25;j++)rectPx(150-j*.82,86+j,13+j*1.64,1,'rgba(251,202,119,'+(.105+j*.004)+')');
+   glow(157,110,35,'255,204,128',.5,.5);
+   glow(161,155,47,'245,179,104',.19,.12);
+ }
+ rectPx(143,108,13,3,'#161818');rectPx(145,107,9,1,'#b38c55');
+ strokePx(148,108,142,93,K,2);strokePx(142,93,155,81,K,2);strokePx(143,93,155,82,brass);
+ sprite(148,78,['.......xx.......','.....xaaaax.....','....xaaaaaax....','...xbaaaaaaax...','..xbbaaaaaaaax..','.xbbaaaaaaaaaax.','xxxxxxxxxxxxxxxx','.cccccccccccccc.','......ccc.......'],{x:ink,a:'#554638',b:'#786249',c:n===4?'#545252':'#fff1bd'});
+ if(n!==4)glow(156,87,18,'255,200,113',.43,1.1);
+ // 一点纸页的厚度、装订线和红色书签。
+ frame(161,107,25,5,'#bca27e','#241a19');rectPx(163,109,21,1,cream);rectPx(161,106,24,2,'#8c7156');
+ rectPx(166,106,1,3,'#332725');rectPx(174,108,2,6,'#a62f23');
+ frame(102,101,6,10,'#b6aca0',ink);rectPx(103,103,4,1,'#52443c');
+ const telephone=['...aaaaaaaaa...','..abbcccbbbba..','.abbbaaaaabbba.','.aaaa.....aaaa.','...addddddda...','...adbbbbbda...','..adbcccccbda..','..adbccaccbda..','.addbccaccbdda.','.addbcccccbdda.','addddbbbbbdddda','addddddddddddda','aaaaaaaaaaaaaaa'];
+ sprite(117,97,n>=2?telephone.map((row,i)=>i<4?'':row):telephone,{a:'#101319',b:'#514b42',c:'#978770',d:'#302f2a'});
+ for(let k=0;k<13;k++)rectPx(113+Math.sin(k*.85)*3,101+k*.7,2,1,K);
+ if(n>=2){
+   rectPx(96,108,16,3,K);rectPx(94,107,5,5,K);rectPx(111,107,4,5,K);
+ }
+ if(n===3)chair(264,149,true);
+ // 临近镜头的暗门框，楼板反光与阴影。
+ for(let j=0;j<16;j++)rectPx(226+random()*8,145+random()*27,3+random()*9,1,'#a0302726');
+ for(const x of [10,327]){rectPx(x,0,15,192,'#070b11');rectPx(x+2,0,2,192,'#151821')}
+ rectPx(0,0,W,14,'#05080d');rectPx(0,178,W,14,'#05080d');
+ for(let j=0;j<16;j++){rectPx(0,14+j,W,1,'rgba(2,4,9,'+(.68-j*.04)+')');rectPx(0,178-j*1.4,W,2,'rgba(1,4,9,'+(.92-j*.055)+')')}
+ const v=ctx.createRadialGradient(176,98,52,176,98,183);
+ v.addColorStop(0,'#03040a00');v.addColorStop(.72,'#01040a70');v.addColorStop(1,'#02050ae8');
+ ctx.fillStyle=v;ctx.fillRect(0,0,W,H);
+}
+
+const monologue=[
+ '十三床昨晚就撤了。怎么还有人按铃？',
+ '刚才，这里是不是停着一把轮椅？',
+ '我一直在写字。是谁接了电话？',
+ '门缝比上次宽了一点。',
+ '灯灭了。值班簿上多了一行我的字。'
+];
+const responses={
+ phone:['「护士，麻烦把轮椅推回来。」','听筒里传来轮子滚过地砖的声音。','听筒里，有人正一格一格地写数字。','「门开了。你怎么还不进来？」','电话线，早就剪断了。'],
+ door:['门牌下贴着一张纸，写着「空床」。','有光从门底下漏出来。','门开了一条缝。里面也有一盏台灯。','门那头，也有人在往外看。','门后是另一间护士站。']
+};
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let watching=false,phase=-1,clockFrame=0,animation=null;
+function nightFrame(){
+ ctx=scene;ctx.drawImage(layer,0,0);
+ // 窗框后划过的雨点、呼叫灯和它在地上的倒影。
+ const t=clockFrame;
+ for(let i=0;i<34;i++){
+   const y=44+((i*17+t*(i%3+2))%45),x=94+(i*31+Math.floor((i+t)/19)*7)%65;
+   if(x>=123&&x<=129||y>=65&&y<=71||y>78&&x>143)continue;
+   strokePx(x,y,x-1,y+2,'#c0dae636');
+ }
+ const litNow=phase===4 ? .15 : .64+.33*Math.cos(t*.25);
+ glow(231,34,21,'255,42,27',litNow*.64);
+ rectPx(227,33,8,4,'rgba(255,63,37,'+litNow+')');rectPx(228,33,6,1,'rgba(255,207,141,'+litNow+')');
+ glow(231,151,15,'220,34,27',litNow*.25,.19);
+ if(phase!==4){
+   for(let j=0;j<8;j++)rectPx(145+Math.cos(j*46+t*.035)*18+j*2,93+Math.sin(j*37+t*.047)*16,1,1,'#ffeec340');
+ }
+}
+function nightMotion(){
+ clearInterval(animation);
+ if(watching&&!document.hidden&&!panel.open&&!reduced.matches)
+   animation=setInterval(()=>{clockFrame++;nightFrame()},105);
+}
+reduced.addEventListener('change',nightMotion);
+function updateRoom(){
+ const n=charts.filter(t=>lit(t.k)).length;
+ if(n===phase)return;
+ if(phase>=0&&!watching)$('look').classList.add('changed');
+ phase=n;clockFrame=0;paintNight(n);nightFrame();
+ $('peek').setAttribute('href',canvas.toDataURL());
+ canvas.setAttribute('aria-label','雨夜的护士站，窗边有一部电话和一本值班簿。'+monologue[n]);
+}
+// 仅在按下按钮后合成一层低音量雨声，离开页面或打开弹窗时静音。
+let soundContext,rainGain,raining=false;
+function soundLevel(){
+ if(!rainGain)return;
+ const volume=!raining||document.hidden||panel.open?0:(watching ? .1 : .04);
+ rainGain.gain.setTargetAtTime(volume,soundContext.currentTime,.1);
+}
+$('ambience').onclick=async()=>{
+ try{
+   if(!soundContext){
+     soundContext=new AudioContext();
+     const hz=soundContext.sampleRate,noise=soundContext.createBuffer(1,3*hz,hz),samples=noise.getChannelData(0);
+     for(let j=0;j<samples.length;j++)samples[j]=Math.random()*2-1;
+     const source=soundContext.createBufferSource(),filter=soundContext.createBiquadFilter();
+     filter.type='lowpass';filter.frequency.value=1450;filter.Q.value=.4;
+     rainGain=soundContext.createGain();rainGain.gain.value=0;
+     source.buffer=noise;source.loop=true;source.connect(filter).connect(rainGain).connect(soundContext.destination);source.start();
+   }
+   await soundContext.resume();
+   raining=!raining;$('ambience').setAttribute('aria-pressed',raining);soundLevel();
+ }catch{$('ambience').textContent='声音不可用';$('ambience').disabled=true}
+};
+function setView(look){
+ watching=look;
+ room.hidden=!look;$('log').hidden=look;$('clock').hidden=look;$('look').hidden=look;
+ $('ambience').hidden=!look;
+ if(look){
+   stopClock();$('look').classList.remove('changed');
+   $('openLog').textContent=s.escaped?'翻阅值班簿':s.elapsed||s.history.length?'继续填数':'翻开值班簿';
+   $('line').textContent=s.escaped?'天亮了。十三号房的呼叫灯，还亮着。':monologue[phase];
+ }else{
+   if(camera.mode==='free')project();else fit(camera.mode);
+   resume();
+ }
+ nightMotion();soundLevel();
+}
+function startShift(){
+ phase=-1;$('look').classList.remove('changed');
+ camera.mode=won(s)?'all':lit(0)?'region':'start';
+ render();
+ setView(!s.history.length&&!s.future.length&&!s.lights.some(Boolean)&&!Object.keys(s.values).length&&!Object.keys(s.notes).length);
+}
+$('look').onclick=()=>{setView(true);save();$('openLog').focus({preventScroll:true})};
+$('ledger').onclick=$('openLog').onclick=()=>{setView(false);view.focus({preventScroll:true})};
+for(const id of ['phone','door'])$(id).onclick=()=>$('line').textContent=responses[id][phase];
+
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stopClock();save()}else resume();nightMotion();soundLevel()});
 window.addEventListener('pagehide',()=>{stopClock();save()});
 window.addEventListener('pageshow',resume);
 try{const raw=localStorage.getItem(saveKey);if(raw)s=decode(raw)}catch{say('未能读取本机记录，当前为新地图。')}
-landscape();render();fit(won(s)?'all':lit(0)?'region':'start');resume();
+landscape();startShift();
 setInterval(displayTime,500);setInterval(()=>{if(started!==null)save()},15000);
 if('serviceWorker' in navigator && window.isSecureContext && location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
